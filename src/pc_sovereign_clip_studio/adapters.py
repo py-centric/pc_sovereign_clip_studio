@@ -770,7 +770,7 @@ class StdlibJobStore(JobStore):
 
 
 class StdlibReviewApp(ReviewApp):
-    """Stdlib static HTML5 review UI exporter."""
+    """Stdlib static HTML5 review UI exporter - Professional 9:16 Sovereign Clip Studio."""
 
     def __init__(self):
         self.template = self._load_template()
@@ -781,108 +781,2270 @@ class StdlibReviewApp(ReviewApp):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Clip Review: {{job_id}}</title>
+<title>PyCentric Sovereign Clip Studio - {{job_id}}</title>
 <style>
-:root { --bg:#0a0a0a; --fg:#f0f0f0; --accent:#00d4aa; --card:#141414; --border:#2a2a2a; }
-* { box-sizing:border-box; margin:0; padding:0; }
-body { font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }
-header { padding:1rem; border-bottom:1px solid var(--border); display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
-h1 { font-size:1.25rem; color:var(--accent); }
-main { padding:1rem; max-width:1200px; margin:0 auto; }
-.grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
-.card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem; }
-.card h2 { font-size:0.875rem; text-transform:uppercase; color:var(--accent); margin-bottom:0.5rem; }
-.video-wrap { position:relative; width:100%; aspect-ratio:9/16; background:#000; border-radius:4px; overflow:hidden; }
-video { width:100%; height:100%; object-fit:contain; }
-.timeline { margin-top:1rem; }
-.segment { padding:0.25rem 0.5rem; margin:0.25rem 0; background:var(--border); border-radius:4px; font-family:monospace; font-size:0.8rem; }
-.segment.current { background:var(--accent); color:var(--bg); }
-.virality { display:flex; gap:1rem; flex-wrap:wrap; }
-.axis { flex:1; min-width:120px; }
-.axis label { display:block; font-size:0.75rem; color:#888; }
-.axis meter { width:100%; height:8px; }
-@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+/* ============================================================
+   PyCentric Sovereign Clip Studio - Design System
+   Zero CDN, Zero Telemetry, WCAG AAA Compliant
+   ============================================================ */
+:root {
+  /* Dark Theme (Default) */
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #121212;
+  --bg-tertiary: #1a1a1a;
+  --bg-card: #161616;
+  --fg-primary: #f5f5f5;
+  --fg-secondary: #b0b0b0;
+  --fg-muted: #787878;
+  --accent-primary: #00d4aa;
+  --accent-secondary: #00b896;
+  --accent-glow: rgba(0, 212, 170, 0.35);
+  --border-subtle: #2a2a2a;
+  --border-strong: #3a3a3a;
+  --danger: #ff4d6a;
+  --warning: #ffb800;
+  --success: #00d4aa;
+  --focus-ring: 0 0 0 2px #00d4aa;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.6);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --transition-fast: 120ms ease;
+  --transition-normal: 200ms ease;
+  --font-mono: 'SF Mono', 'Fira Code', 'Monospace';
+  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --toolbar-height: 56px;
+  --panel-gap: 12px;
+  --max-width: 1440px;
+}
+
+[data-theme="light"] {
+  --bg-primary: #fafafa;
+  --bg-secondary: #f0f0f0;
+  --bg-tertiary: #e8e8e8;
+  --bg-card: #ffffff;
+  --fg-primary: #1a1a1a;
+  --fg-secondary: #4a4a4a;
+  --fg-muted: #787878;
+  --accent-primary: #008a6c;
+  --accent-secondary: #00785e;
+  --accent-glow: rgba(0, 138, 108, 0.3);
+  --border-subtle: #d0d0d0;
+  --border-strong: #c0c0c0;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.16);
+}
+
+[data-theme="high-contrast"] {
+  --bg-primary: #000000;
+  --bg-secondary: #000000;
+  --bg-tertiary: #111111;
+  --bg-card: #0a0a0a;
+  --fg-primary: #ffffff;
+  --fg-secondary: #e0e0e0;
+  --fg-muted: #aaaaaa;
+  --accent-primary: #00ffcc;
+  --accent-secondary: #00e6b8;
+  --accent-glow: rgba(0, 255, 204, 0.5);
+  --border-subtle: #444444;
+  --border-strong: #666666;
+  --focus-ring: 0 0 0 3px #00ffcc;
+  --shadow-sm: 0 0 0 1px #444;
+  --shadow-md: 0 0 0 2px #444;
+  --shadow-lg: 0 0 0 3px #444;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  max-height: 100vh;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg-primary);
+  color: var(--fg-primary);
+  line-height: 1.5;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   Layout: 3-Panel Studio within 1440x920
+   ============================================================ */
+.studio {
+  display: grid;
+  grid-template-rows: var(--toolbar-height) 1fr;
+  grid-template-columns: 1fr;
+  height: 100vh;
+  max-height: 920px;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  height: var(--toolbar-height);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  z-index: 100;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+}
+
+.toolbar-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.studio-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.clip-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  color: var(--fg-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  user-select: none;
+}
+
+.clip-pill:hover {
+  border-color: var(--accent-primary);
+  background: var(--bg-card);
+}
+
+.clip-pill.active {
+  border-color: var(--accent-primary);
+  background: var(--accent-glow);
+  color: var(--bg-primary);
+}
+
+.clip-pill .score-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.platform-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.platform-pill {
+  padding: 5px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.platform-pill:hover {
+  border-color: var(--accent-primary);
+  color: var(--fg-primary);
+}
+
+.platform-pill.active {
+  background: var(--accent-glow);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.theme-toggle, .calm-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  color: var(--fg-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.theme-toggle:hover, .calm-toggle:hover {
+  border-color: var(--accent-primary);
+}
+
+.theme-toggle.active, .calm-toggle.active {
+  background: var(--accent-glow);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--accent-primary);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bg-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.export-btn:hover {
+  background: var(--accent-secondary);
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+.export-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Main Panels */
+.panels {
+  display: grid;
+  grid-template-columns: 360px 1fr 380px;
+  grid-template-rows: 1fr;
+  gap: var(--panel-gap);
+  padding: var(--panel-gap);
+  height: calc(100% - var(--toolbar-height));
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ============================================================
+   LEFT PANEL: 9:16 Preview Stage
+   ============================================================ */
+.panel-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  overflow: hidden;
+}
+
+.preview-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  position: relative;
+}
+
+.phone-bezel {
+  position: relative;
+  width: 100%;
+  max-width: 336px;
+  aspect-ratio: 9 / 16;
+  background: linear-gradient(145deg, #1a1a1a 0%, #0d0d0d 100%);
+  border-radius: 28px;
+  padding: 8px;
+  box-shadow:
+    0 0 0 1px var(--border-subtle),
+    0 20px 40px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  overflow: hidden;
+}
+
+.phone-bezel::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 5px;
+  background: #111;
+  border-radius: 3px;
+  z-index: 10;
+}
+
+.phone-bezel::after {
+  content: '';
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 5px;
+  background: #111;
+  border-radius: 3px;
+  z-index: 10;
+}
+
+.video-viewport {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #000;
+  position: relative;
+}
+
+.video-viewport video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Poster Canvas Fallback - Never a dead black box! */
+.poster-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.video-viewport video:not([data-started="true"]) ~ .poster-canvas {
+  display: block;
+}
+
+.video-viewport video[data-started="true"] ~ .poster-canvas {
+  display: none;
+}
+
+/* Safe Zone Overlay */
+.safe-zone-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.safe-zone-overlay.hidden {
+  display: none;
+}
+
+.safe-zone-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Rule of thirds grid */
+.rot-grid line {
+  stroke: rgba(255,255,255,0.15);
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.rot-grid line.major {
+  stroke: rgba(255,255,255,0.25);
+  stroke-width: 1;
+}
+
+/* Speaker lock reticle */
+.speaker-reticle {
+  pointer-events: none;
+}
+
+.speaker-reticle circle {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px var(--accent-glow));
+}
+
+.speaker-reticle .crosshair {
+  stroke: var(--accent-primary);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Crop trajectory path */
+.crop-trajectory-path {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+  vector-effect: non-scaling-stroke;
+}
+
+.crop-trajectory-current {
+  fill: var(--accent-primary);
+  filter: drop-shadow(0 0 8px var(--accent-glow));
+}
+
+/* Hook Title Banner */
+.hook-banner {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.hook-banner-text {
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-primary);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: var(--shadow-md);
+  max-width: 100%;
+}
+
+/* Live Captions Overlay */
+.captions-overlay {
+  position: absolute;
+  bottom: 60px;
+  left: 16px;
+  right: 16px;
+  z-index: 6;
+  pointer-events: none;
+  text-align: center;
+}
+
+.caption-line {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--fg-primary);
+  line-height: 1.3;
+  max-width: 90%;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(0);
+  opacity: 1;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.caption-line.calm-mode {
+  animation: none !important;
+  transition: opacity 0.3s ease;
+}
+
+.caption-word {
+  display: inline-block;
+  padding: 0 2px;
+  border-radius: 2px;
+  transition: all 0.08s ease;
+}
+
+.caption-word.active {
+  color: var(--accent-primary);
+  text-shadow: 0 0 8px var(--accent-glow);
+  transform: scale(1.05);
+}
+
+.caption-word.spoken {
+  color: var(--fg-muted);
+}
+
+/* Transport Controls */
+.transport-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  width: 100%;
+  max-width: 336px;
+}
+
+.transport-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--fg-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.transport-btn:hover {
+  border-color: var(--accent-primary);
+  background: var(--bg-secondary);
+}
+
+.transport-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.transport-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.scrubber-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+}
+
+.scrubber {
+  flex: 1;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--border-subtle);
+  border-radius: 2px;
+  cursor: pointer;
+  outline: none;
+}
+
+.scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px var(--bg-primary), 0 0 8px var(--accent-glow);
+  transition: transform var(--transition-fast);
+}
+
+.scrubber::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--accent-primary);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.timecode {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-secondary);
+  white-space: nowrap;
+  min-width: 90px;
+  text-align: right;
+}
+
+.safe-zone-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.safe-zone-toggle:hover {
+  border-color: var(--accent-primary);
+  color: var(--fg-primary);
+}
+
+.safe-zone-toggle.active {
+  background: var(--accent-glow);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+/* ============================================================
+   CENTER PANEL: 4-Axis Virality Scorecard & Crop Trajectory
+   ============================================================ */
+.panel-center {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+  margin-bottom: 8px;
+}
+
+/* Composite Score Ring */
+.composite-score {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.score-ring-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.score-ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.score-ring-bg {
+  fill: none;
+  stroke: var(--border-subtle);
+  stroke-width: 6;
+}
+
+.score-ring-progress {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 283;
+  stroke-dashoffset: 283;
+  transition: stroke-dashoffset 1s ease-out;
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+}
+
+.score-ring-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.score-ring-number {
+  font-size: 28px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--fg-primary);
+  line-height: 1;
+}
+
+.score-ring-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--fg-muted);
+  margin-top: 2px;
+}
+
+.composite-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 4 Axis Metric Cards */
+.metric-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  transition: all var(--transition-normal);
+}
+
+.metric-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.metric-name {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-secondary);
+}
+
+.metric-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--fg-primary);
+}
+
+.metric-bar {
+  height: 6px;
+  background: var(--bg-tertiary);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.metric-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease-out;
+}
+
+.metric-bar-fill.hook { background: linear-gradient(90deg, #ff6b35, #ff9f1c); }
+.metric-bar-fill.engagement { background: linear-gradient(90deg, #00d4aa, #00b896); }
+.metric-bar-fill.value { background: linear-gradient(90deg, #7c5cff, #a88bff); }
+.metric-bar-fill.shareability { background: linear-gradient(90deg, #ff4d6a, #ff7b8a); }
+
+.metric-desc {
+  font-size: 10px;
+  color: var(--fg-muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+/* Scoring Rationale */
+.rationale-section {
+  margin-top: 8px;
+}
+
+.rationale-bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rationale-bullet {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--fg-secondary);
+  line-height: 1.5;
+}
+
+.rationale-bullet::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  flex-shrink: 0;
+  margin-top: 5px;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* Crop Trajectory Sparkline */
+.crop-trajectory-section {
+  margin-top: 8px;
+}
+
+.sparkline-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.sparkline-svg {
+  width: 100%;
+  height: 100px;
+  overflow: visible;
+}
+
+.sparkline-grid line {
+  stroke: var(--border-subtle);
+  stroke-width: 0.5;
+}
+
+.sparkline-axis {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.sparkline-path {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px var(--accent-glow));
+}
+
+.sparkline-area {
+  fill: var(--accent-glow);
+  opacity: 0.3;
+}
+
+.sparkline-current {
+  fill: var(--accent-primary);
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+}
+
+.sparkline-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+}
+
+/* ============================================================
+   RIGHT PANEL: Interactive Transcript & Hook Editor
+   ============================================================ */
+.panel-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+}
+
+/* Hook Editor */
+.hook-editor {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.hook-editor label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+  margin-bottom: 8px;
+}
+
+.hook-input-wrap {
+  position: relative;
+}
+
+.hook-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg-primary);
+  font-family: var(--font-ui);
+  transition: all var(--transition-fast);
+}
+
+.hook-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.hook-input::placeholder {
+  color: var(--fg-muted);
+}
+
+.hook-char-count {
+  position: absolute;
+  bottom: -18px;
+  right: 0;
+  font-size: 10px;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+}
+
+/* Interactive Transcript */
+.transcript-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.transcript-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.transcript-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+}
+
+.transcript-search {
+  padding: 6px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--fg-primary);
+  width: 180px;
+  transition: all var(--transition-fast);
+}
+
+.transcript-search:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.transcript-search::placeholder {
+  color: var(--fg-muted);
+}
+
+.transcript-timeline {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.transcript-segment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.transcript-segment:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-tertiary);
+}
+
+.transcript-segment.current {
+  border-color: var(--accent-primary);
+  background: var(--accent-glow);
+  box-shadow: 0 0 0 1px var(--accent-primary);
+}
+
+.transcript-segment.playing {
+  animation: pulse-accent 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-accent {
+  0%, 100% { box-shadow: 0 0 0 1px var(--accent-primary); }
+  50% { box-shadow: 0 0 8px 2px var(--accent-glow); }
+}
+
+.segment-time {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--fg-muted);
+  min-width: 70px;
+  white-space: nowrap;
+}
+
+.segment-time.current {
+  color: var(--accent-primary);
+}
+
+.segment-word {
+  flex: 1;
+  font-size: 13px;
+  color: var(--fg-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.segment-word.current {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.segment-confidence {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--fg-muted);
+  padding: 1px 4px;
+  background: var(--bg-tertiary);
+  border-radius: 3px;
+}
+
+/* FFmpeg Render Command Preview */
+.render-command {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-top: auto;
+}
+
+.render-command-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.render-command-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+}
+
+.copy-btn {
+  padding: 4px 8px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.copy-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.copy-btn.copied {
+  background: var(--accent-glow);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.render-command-code {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--fg-secondary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.render-command-code .cmd-binary { color: var(--accent-primary); }
+.render-command-code .cmd-flag { color: #ffb800; }
+.render-command-code .cmd-value { color: #7c5cff; }
+.render-command-code .cmd-path { color: #00d4aa; }
+
+/* ============================================================
+   Responsive Adjustments
+   ============================================================ */
+@media (max-width: 1400px) {
+  .panels {
+    grid-template-columns: 320px 1fr 340px;
+    gap: 10px;
+    padding: 10px;
+  }
+  .phone-bezel { max-width: 300px; }
+}
+
+@media (max-height: 880px) {
+  :root { --toolbar-height: 48px; }
+  .studio-title { font-size: 13px; }
+  .clip-pill, .platform-pill, .theme-toggle, .calm-toggle { padding: 4px 8px; font-size: 11px; }
+  .metric-cards { gap: 8px; }
+  .metric-card { padding: 10px; }
+  .sparkline-wrap { padding: 10px; }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 4px; border: 2px solid var(--bg-primary); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+::-webkit-scrollbar-corner { background: var(--bg-primary); }
+
+/* Focus Visible Polyfill */
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 </style>
 </head>
 <body>
-<header>
-<h1>Clip Review: {{job_id}}</h1>
-<span class="badge">{{status}}</span>
-</header>
-<main>
-<div class="grid">
-<div class="card">
-<h2>Output Video</h2>
-<div class="video-wrap">
-<video id="player" controls playsinline></video>
+<div class="studio" role="application" aria-label="PyCentric Sovereign Clip Studio">
+  <!-- Top Toolbar -->
+  <header class="toolbar" role="toolbar" aria-label="Studio controls">
+    <div class="toolbar-left">
+      <h1 class="studio-title">PyCentric Sovereign Clip Studio</h1>
+      <div class="clip-selector" role="group" aria-label="Clip selection">
+        <button class="clip-pill active" data-clip-index="0" aria-pressed="true">
+          <span>{{job_id}}</span>
+          <span class="score-badge">{{composite_score}}/100</span>
+        </button>
+      </div>
+    </div>
+    <div class="toolbar-center">
+      <div class="platform-pills" role="group" aria-label="Platform preset">
+        <button class="platform-pill active" data-platform="tiktok" aria-pressed="true">TikTok 9:16</button>
+        <button class="platform-pill" data-platform="reels" aria-pressed="false">IG Reels 9:16</button>
+        <button class="platform-pill" data-platform="shorts" aria-pressed="false">YouTube Shorts</button>
+      </div>
+    </div>
+    <div class="toolbar-right">
+      <button class="theme-toggle" data-theme="dark" aria-pressed="true" aria-label="Dark theme">Dark</button>
+      <button class="theme-toggle" data-theme="light" aria-pressed="false" aria-label="Light theme">Light</button>
+      <button class="theme-toggle" data-theme="high-contrast" aria-pressed="false" aria-label="High contrast AAA theme">High Contrast</button>
+      <button class="calm-toggle" id="calm-toggle" aria-pressed="false" aria-label="Calm mode - reduced motion captions">Calm Mode</button>
+      <button class="export-btn" id="export-btn" aria-label="Export manifest JSON">Export JSON</button>
+    </div>
+  </header>
+
+  <!-- Three Panels -->
+  <main class="panels" role="main">
+    <!-- LEFT: 9:16 Preview Stage -->
+    <section class="panel-left" aria-labelledby="preview-heading">
+      <h2 id="preview-heading" class="section-title">Preview Stage</h2>
+      <div class="preview-stage">
+        <div class="phone-bezel" role="img" aria-label="9:16 vertical video preview with face tracking overlay">
+          <div class="video-viewport">
+            <video id="player" playsinline preload="metadata" aria-label="Clip video playback"></video>
+            <canvas class="poster-canvas" id="poster-canvas" aria-hidden="true"></canvas>
+          </div>
+          <svg class="safe-zone-overlay" id="safe-zone-overlay" viewBox="0 0 1080 1920" aria-hidden="true">
+            <!-- Rule of Thirds Grid -->
+            <g class="rot-grid" id="rot-grid">
+              <line x1="360" y1="0" x2="360" y2="1920" class="major"/>
+              <line x1="720" y1="0" x2="720" y2="1920" class="major"/>
+              <line x1="0" y1="640" x2="1080" y2="640" class="major"/>
+              <line x1="0" y1="1280" x2="1080" y2="1280" class="major"/>
+              <line x1="180" y1="0" x2="180" y2="1920"/>
+              <line x1="540" y1="0" x2="540" y2="1920"/>
+              <line x1="900" y1="0" x2="900" y2="1920"/>
+              <line x1="0" y1="320" x2="1080" y2="320"/>
+              <line x1="0" y1="960" x2="1080" y2="960"/>
+              <line x1="0" y1="1600" x2="1080" y2="1600"/>
+            </g>
+            <!-- Crop Trajectory Path -->
+            <path class="crop-trajectory-path" id="crop-trajectory-path" d=""/>
+            <!-- Speaker Lock Reticle -->
+            <g class="speaker-reticle" id="speaker-reticle">
+              <circle id="reticle-outer" cx="540" cy="768" r="80"/>
+              <circle id="reticle-inner" cx="540" cy="768" r="12"/>
+              <line class="crosshair" x1="540" y1="700" x2="540" y2="750"/>
+              <line class="crosshair" x1="540" y1="786" x2="540" y2="836"/>
+              <line class="crosshair" x1="472" y1="768" x2="522" y2="768"/>
+              <line class="crosshair" x1="558" y1="768" x2="608" y2="768"/>
+              <circle class="crop-trajectory-current" id="trajectory-current" cx="540" cy="768" r="6"/>
+            </g>
+          </svg>
+          <!-- Hook Title Banner -->
+          <div class="hook-banner" id="hook-banner">
+            <div class="hook-banner-text" id="hook-banner-text">{{hook_title}}</div>
+          </div>
+          <!-- Live Captions Overlay -->
+          <div class="captions-overlay" id="captions-overlay" aria-live="polite" aria-atomic="true">
+            <div class="caption-line" id="caption-line"><span class="caption-word" id="caption-words"></span></div>
+          </div>
+        </div>
+        <!-- Transport Controls -->
+        <div class="transport-controls" role="group" aria-label="Playback controls">
+          <button class="transport-btn" id="btn-rewind" aria-label="Rewind 5 seconds" title="Rewind 5s">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm0-12v12l8.5-6-8.5-6z"/></svg>
+          </button>
+          <button class="transport-btn" id="btn-play" aria-label="Play" title="Play">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7-11-7z"/></svg>
+          </button>
+          <button class="transport-btn" id="btn-pause" aria-label="Pause" title="Pause" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <button class="transport-btn" id="btn-forward" aria-label="Forward 5 seconds" title="Forward 5s">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 18V6l8.5 6-8.5 6zm0-12v12l-8.5-6 8.5-6z"/></svg>
+          </button>
+          <div class="scrubber-wrap">
+            <input type="range" class="scrubber" id="scrubber" min="0" max="1000" value="0" step="1" aria-label="Playback position">
+            <span class="timecode" id="timecode">00:00.0 / 00:00.0</span>
+          </div>
+          <button class="safe-zone-toggle" id="safe-zone-toggle" aria-pressed="true" aria-label="Toggle safe zone overlay">Safe Zone</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER: 4-Axis Virality Scorecard & Crop Trajectory -->
+    <section class="panel-center" aria-labelledby="scorecard-heading">
+      <h2 id="scorecard-heading" class="section-title">Virality Scorecard</h2>
+      <!-- Composite Score Ring -->
+      <div class="composite-score" role="img" aria-label="Composite virality score {{composite_score}} out of 100">
+        <div class="score-ring-wrap">
+          <svg class="score-ring-svg" viewBox="0 0 96 96" aria-hidden="true">
+            <circle class="score-ring-bg" cx="48" cy="48" r="45"/>
+            <circle class="score-ring-progress" id="score-ring-progress" cx="48" cy="48" r="45"/>
+          </svg>
+          <div class="score-ring-value">
+            <div class="score-ring-number" id="score-ring-number">{{composite_score}}</div>
+            <div class="score-ring-label">Composite</div>
+          </div>
+        </div>
+        <div class="composite-details">
+          <!-- 4 Axis Metric Cards -->
+          <div class="metric-cards" role="list" aria-label="Four virality axes">
+            <article class="metric-card" role="listitem">
+              <div class="metric-header">
+                <span class="metric-name">Hook Strength</span>
+                <span class="metric-value" id="metric-hook">{{hook}}</span>
+              </div>
+              <div class="metric-bar"><div class="metric-bar-fill hook" id="bar-hook" style="width: {{hook}}%"></div></div>
+              <div class="metric-desc">Opening impact &amp; retention potential</div>
+            </article>
+            <article class="metric-card" role="listitem">
+              <div class="metric-header">
+                <span class="metric-name">Pacing &amp; Energy</span>
+                <span class="metric-value" id="metric-engagement">{{engagement}}</span>
+              </div>
+              <div class="metric-bar"><div class="metric-bar-fill engagement" id="bar-engagement" style="width: {{engagement}}%"></div></div>
+              <div class="metric-desc">Rhythm, vocabulary diversity, delivery</div>
+            </article>
+            <article class="metric-card" role="listitem">
+              <div class="metric-header">
+                <span class="metric-name">Information Density</span>
+                <span class="metric-value" id="metric-value">{{value}}</span>
+              </div>
+              <div class="metric-bar"><div class="metric-bar-fill value" id="bar-value" style="width: {{value}}%"></div></div>
+              <div class="metric-desc">Educational, actionable, tutorial content</div>
+            </article>
+            <article class="metric-card" role="listitem">
+              <div class="metric-header">
+                <span class="metric-name">Shareability</span>
+                <span class="metric-value" id="metric-shareability">{{shareability}}</span>
+              </div>
+              <div class="metric-bar"><div class="metric-bar-fill shareability" id="bar-shareability" style="width: {{shareability}}%"></div></div>
+              <div class="metric-desc">Emotional triggers &amp; social signals</div>
+            </article>
+          </div>
+          <!-- Scoring Rationale -->
+          <div class="rationale-section" role="region" aria-label="Scoring rationale">
+            <div class="section-title">Rationale</div>
+            <div class="rationale-bullets" id="rationale-bullets">
+              {{rationale_bullets}}
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Crop Trajectory Sparkline -->
+      <div class="crop-trajectory-section" aria-labelledby="trajectory-heading">
+        <h3 id="trajectory-heading" class="section-title">Crop Trajectory</h3>
+        <div class="sparkline-wrap">
+          <svg class="sparkline-svg" id="sparkline-svg" viewBox="0 0 400 100" aria-label="Horizontal camera pan trajectory over time" role="img">
+            <defs>
+              <linearGradient id="trajectory-gradient" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="var(--accent-primary)" stop-opacity="0"/>
+                <stop offset="100%" stop-color="var(--accent-primary)" stop-opacity="0.3"/>
+              </linearGradient>
+            </defs>
+            <g class="sparkline-grid" id="sparkline-grid"></g>
+            <line class="sparkline-axis" id="sparkline-axis" x1="0" y1="50" x2="400" y2="50"/>
+            <path class="sparkline-area" id="sparkline-area" d=""/>
+            <path class="sparkline-path" id="sparkline-path" d=""/>
+            <circle class="sparkline-current" id="sparkline-current" cx="0" cy="50" r="5"/>
+          </svg>
+          <div class="sparkline-labels">
+            <span>Start</span>
+            <span id="sparkline-mid">50%</span>
+            <span>End</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Interactive Transcript & Hook Editor -->
+    <section class="panel-right" aria-labelledby="transcript-heading">
+      <h2 id="transcript-heading" class="section-title">Transcript &amp; Hook Editor</h2>
+      <!-- Hook Editor -->
+      <div class="hook-editor">
+        <label for="hook-input">Hook Title (live on preview)</label>
+        <div class="hook-input-wrap">
+          <input type="text" class="hook-input" id="hook-input" value="{{hook_title}}" maxlength="80" placeholder="Enter compelling hook title..." aria-label="Hook title input">
+          <span class="hook-char-count" id="hook-char-count">{{hook_title_length}}/80</span>
+        </div>
+      </div>
+      <!-- Interactive Transcript -->
+      <div class="transcript-section">
+        <div class="transcript-header">
+          <span class="transcript-title">Word-Synced Timeline</span>
+          <input type="search" class="transcript-search" id="transcript-search" placeholder="Filter transcript..." aria-label="Search transcript">
+        </div>
+        <div class="transcript-timeline" id="transcript-timeline" role="list" aria-label="Transcript segments">
+          {{transcript_segments}}
+        </div>
+      </div>
+      <!-- FFmpeg Render Command Preview -->
+      <div class="render-command">
+        <div class="render-command-header">
+          <span class="render-command-title">FFmpeg Render Command</span>
+          <button class="copy-btn" id="copy-render-btn" aria-label="Copy render command">Copy</button>
+        </div>
+        <code class="render-command-code" id="render-command-code">{{render_command}}</code>
+      </div>
+    </section>
+  </main>
 </div>
-</div>
-<div class="card">
-<h2>Virality Scores</h2>
-<div class="virality">
-<div class="axis"><label>Hook</label><meter id="m-hook" min="0" max="100" value="{{hook}}"></meter><output>{{hook}}</output></div>
-<div class="axis"><label>Engagement</label><meter id="m-eng" min="0" max="100" value="{{engagement}}"></meter><output>{{engagement}}</output></div>
-<div class="axis"><label>Value</label><meter id="m-val" min="0" max="100" value="{{value}}"></meter><output>{{value}}</output></div>
-<div class="axis"><label>Shareability</label><meter id="m-share" min="0" max="100" value="{{shareability}}"></meter><output>{{shareability}}</output></div>
-</div>
-<p style="margin-top:1rem; font-size:0.85rem;">{{rationale}}</p>
-</div>
-<div class="card">
-<h2>Captions Timeline</h2>
-<div id="timeline" class="timeline"></div>
-</div>
-<div class="card">
-<h2>Crop Trajectory</h2>
-<canvas id="crop-canvas" width="400" height="200" style="width:100%;height:auto;"></canvas>
-</div>
-</div>
-</main>
+
 <script>
-const manifest = {{manifest_json}};
-const player = document.getElementById('player');
-const timeline = document.getElementById('timeline');
-const canvas = document.getElementById('crop-canvas');
-const ctx = canvas.getContext('2d');
+// ============================================================
+// PyCentric Sovereign Clip Studio - Application Logic
+// Zero CDN, Zero Telemetry, Self-Contained
+// ============================================================
 
-player.src = manifest.output_video;
+(() => {
+  'use strict';
 
-manifest.segments.forEach((seg, i) => {
-  const el = document.createElement('div');
-  el.className = 'segment';
-  el.dataset.index = i;
-  el.textContent = `[${formatTime(seg.start_ms)}-${formatTime(seg.end_ms)}] ${seg.word}`;
-  el.addEventListener('click', () => player.currentTime = seg.start_ms / 1000);
-  timeline.appendChild(el);
-});
+  // ---- Manifest Data ----
+  const manifest = {{manifest_json}};
+  const jobId = '{{job_id}}';
+  const hookTitle = '{{hook_title}}';
+  const outputVideo = '{{output_video}}';
+  const sourceVideo = '{{source_video}}';
+  const cropWindows = manifest.crop_windows || [];
+  const segments = manifest.segments || [];
+  const virality = manifest.virality || { hook: 0, engagement: 0, value: 0, shareability: 0, rationale: '' };
+  const compositeScore = Math.round((virality.hook + virality.engagement + virality.value + virality.shareability) / 4);
 
-player.addEventListener('timeupdate', () => {
-  const t = player.currentTime * 1000;
-  document.querySelectorAll('.segment').forEach(el => {
-    const i = parseInt(el.dataset.index);
-    const seg = manifest.segments[i];
-    el.classList.toggle('current', seg.start_ms <= t && t < seg.end_ms);
+  // ---- DOM References ----
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  const player = $('#player');
+  const posterCanvas = $('#poster-canvas');
+  const safeZoneOverlay = $('#safe-zone-overlay');
+  const rotGrid = $('#rot-grid');
+  const speakerReticle = $('#speaker-reticle');
+  const reticleOuter = $('#reticle-outer');
+  const reticleInner = $('#reticle-inner');
+  const trajectoryPath = $('#crop-trajectory-path');
+  const trajectoryCurrent = $('#trajectory-current');
+  const hookBanner = $('#hook-banner');
+  const hookBannerText = $('#hook-banner-text');
+  const captionsOverlay = $('#captions-overlay');
+  const captionLine = $('#caption-line');
+  const captionWords = $('#caption-words');
+  const hookInput = $('#hook-input');
+  const hookCharCount = $('#hook-char-count');
+  const transcriptTimeline = $('#transcript-timeline');
+  const transcriptSearch = $('#transcript-search');
+  const renderCommandCode = $('#render-command-code');
+  const copyRenderBtn = $('#copy-render-btn');
+  const scrubber = $('#scrubber');
+  const timecode = $('#timecode');
+  const btnPlay = $('#btn-play');
+  const btnPause = $('#btn-pause');
+  const btnRewind = $('#btn-rewind');
+  const btnForward = $('#btn-forward');
+  const safeZoneToggle = $('#safe-zone-toggle');
+  const calmToggle = $('#calm-toggle');
+  const exportBtn = $('#export-btn');
+  const themeToggles = $$('.theme-toggle');
+  const platformPills = $$('.platform-pill');
+  const scoreRingProgress = $('#score-ring-progress');
+  const scoreRingNumber = $('#score-ring-number');
+  const sparklineSvg = $('#sparkline-svg');
+  const sparklineGrid = $('#sparkline-grid');
+  const sparklineAxis = $('#sparkline-axis');
+  const sparklinePath = $('#sparkline-path');
+  const sparklineArea = $('#sparkline-area');
+  const sparklineCurrent = $('#sparkline-current');
+
+  // ---- State ----
+  let isPlaying = false;
+  let videoStarted = false;
+  let currentTheme = 'dark';
+  let calmMode = false;
+  let safeZoneVisible = true;
+  let currentPlatform = 'tiktok';
+  let animationFrameId = null;
+  let captionWordsCache = [];
+  let lastCaptionIndex = -1;
+
+  // ---- Utility Functions ----
+  const formatTime = (ms) => {
+    const totalSeconds = Math.floor(ms / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const centiseconds = Math.floor((ms % 1000) / 10);
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${centiseconds.toString().padStart(2, '0')}`;
+  };
+
+  const formatTimeMs = (ms) => {
+    const totalSeconds = ms / 1000;
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = (totalSeconds % 60).toFixed(1);
+    return `${minutes.toString().padStart(2, '0')}:${seconds.padStart(4, '0')}`;
+  };
+
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  // ---- Poster Canvas Generation (Never a dead black box!) ----
+  function generatePoster() {
+    const ctx = posterCanvas.getContext('2d');
+    const w = 1080;
+    const h = 1920;
+    posterCanvas.width = w;
+    posterCanvas.height = h;
+
+    // Gradient background
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#0d0d0d');
+    grad.addColorStop(0.5, '#1a1a1a');
+    grad.addColorStop(1, '#0d0d0d');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle grid pattern
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 60) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 60) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Center play indicator
+    ctx.fillStyle = 'rgba(0, 212, 170, 0.2)';
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, 80, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#00d4aa';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, 60, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Play triangle
+    ctx.fillStyle = '#00d4aa';
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 15, h / 2 - 25);
+    ctx.lineTo(w / 2 - 15, h / 2 + 25);
+    ctx.lineTo(w / 2 + 25, h / 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Title text
+    ctx.font = '600 32px system-ui';
+    ctx.fillStyle = '#f5f5f5';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const title = hookTitle || jobId;
+    const maxWidth = w - 80;
+    let fontSize = 32;
+    while (ctx.measureText(title).width > maxWidth && fontSize > 16) {
+      fontSize--;
+      ctx.font = `600 ${fontSize}px system-ui`;
+    }
+    ctx.fillText(title, w / 2, h / 2 + 140);
+
+    // Subtitle
+    ctx.font = '14px system-ui';
+    ctx.fillStyle = '#787878';
+    ctx.fillText('Click to play / drag to scrub', w / 2, h / 2 + 190);
+
+    // Duration
+    const duration = segments.length > 0 ? segments[segments.length - 1].end_ms : 0;
+    if (duration > 0) {
+      ctx.font = '500 18px var(--font-mono)';
+      ctx.fillStyle = '#b0b0b0';
+      ctx.fillText(formatTime(duration), w / 2, h / 2 + 230);
+    }
+
+    // Virality badge
+    ctx.fillStyle = '#00d4aa';
+    ctx.beginPath();
+    ctx.roundRect(w / 2 - 60, h - 140, 120, 40, 20);
+    ctx.fill();
+    ctx.font = '700 16px var(--font-mono)';
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillText(`${compositeScore}/100`, w / 2, h - 115);
+  }
+
+  // ---- Video Initialization ----
+  function initVideo() {
+    player.src = outputVideo;
+    player.load();
+
+    // Generate poster immediately
+    generatePoster();
+
+    player.addEventListener('loadedmetadata', () => {
+      updateTimecode();
+      updateScrubberMax();
+      drawCropTrajectory();
+      drawSparkline();
+    });
+
+    player.addEventListener('play', () => {
+      if (!videoStarted) {
+        videoStarted = true;
+        player.dataset.started = 'true';
+        posterCanvas.style.display = 'none';
+      }
+      isPlaying = true;
+      btnPlay.style.display = 'none';
+      btnPause.style.display = 'inline-flex';
+      startAnimationLoop();
+    });
+
+    player.addEventListener('pause', () => {
+      isPlaying = false;
+      btnPlay.style.display = 'inline-flex';
+      btnPause.style.display = 'none';
+      stopAnimationLoop();
+    });
+
+    player.addEventListener('timeupdate', () => {
+      if (!isPlaying) return;
+      updateTimecode();
+      updateScrubber();
+      updateCaptions();
+      updateTranscriptHighlight();
+      updateSafeZoneOverlay();
+      updateSparklineCurrent();
+    });
+
+    player.addEventListener('ended', () => {
+      isPlaying = false;
+      btnPlay.style.display = 'inline-flex';
+      btnPause.style.display = 'none';
+      stopAnimationLoop();
+      player.currentTime = 0;
+      updateTimecode();
+      updateScrubber();
+    });
+
+    player.addEventListener('waiting', () => {
+      // Show loading state if needed
+    });
+
+    player.addEventListener('canplay', () => {
+      // Ready to play
+    });
+
+    // Scrubber interaction
+    scrubber.addEventListener('input', () => {
+      const time = (scrubber.value / 1000) * player.duration;
+      player.currentTime = time;
+      updateTimecode();
+      updateCaptions();
+      updateTranscriptHighlight();
+      updateSafeZoneOverlay();
+      updateSparklineCurrent();
+    });
+
+    scrubber.addEventListener('change', () => {
+      // Snap to nearest segment on release
+      const time = player.currentTime * 1000;
+      const seg = segments.find(s => s.start_ms <= time && time < s.end_ms);
+      if (seg) {
+        player.currentTime = seg.start_ms / 1000;
+        updateTimecode();
+        updateScrubber();
+      }
+    });
+
+    // Click on video to play/pause
+    player.addEventListener('click', togglePlay);
+  }
+
+  // ---- Animation Loop for Smooth Updates ----
+  function animationLoop() {
+    if (!isPlaying) return;
+    updateTimecode();
+    updateScrubber();
+    updateCaptions();
+    updateTranscriptHighlight();
+    updateSafeZoneOverlay();
+    updateSparklineCurrent();
+    animationFrameId = requestAnimationFrame(animationLoop);
+  }
+
+  function startAnimationLoop() {
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    animationLoop();
+  }
+
+  function stopAnimationLoop() {
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+
+  // ---- Playback Controls ----
+  function togglePlay() {
+    if (player.paused || player.ended) {
+      player.play().catch(() => {});
+    } else {
+      player.pause();
+    }
+  }
+
+  btnPlay.addEventListener('click', (e) => { e.stopPropagation(); player.play().catch(() => {}); });
+  btnPause.addEventListener('click', (e) => { e.stopPropagation(); player.pause(); });
+  btnRewind.addEventListener('click', () => { player.currentTime = Math.max(0, player.currentTime - 5); });
+  btnForward.addEventListener('click', () => { player.currentTime = Math.min(player.duration, player.currentTime + 5); });
+
+  function updateTimecode() {
+    const current = player.currentTime * 1000;
+    const total = player.duration * 1000 || 0;
+    timecode.textContent = `${formatTimeMs(current)} / ${formatTimeMs(total)}`;
+  }
+
+  function updateScrubberMax() {
+    scrubber.max = 1000;
+  }
+
+  function updateScrubber() {
+    if (player.duration > 0) {
+      scrubber.value = (player.currentTime / player.duration) * 1000;
+    }
+  }
+
+  // ---- Safe Zone Overlay & Face Tracking ----
+  function getCropWindowAtTime(timeMs) {
+    if (!cropWindows.length) return null;
+    const fps = 30;
+    const frame = Math.floor(timeMs / 1000 * fps);
+    return cropWindows.find(w => w.frame_idx === frame) || cropWindows[cropWindows.length - 1];
+  }
+
+  function updateSafeZoneOverlay() {
+    if (!safeZoneVisible) return;
+    const time = player.currentTime * 1000;
+    const cw = getCropWindowAtTime(time);
+    if (!cw) return;
+
+    const vw = player.videoWidth || 1920;
+    const vh = player.videoHeight || 1080;
+
+    // Update speaker reticle position (normalized to 1080x1920 viewport)
+    const cx = cw.x + cw.width / 2;
+    const cy = cw.y + cw.height / 2;
+    const rx = cx * 1080;
+    const ry = cy * 1920;
+
+    reticleOuter.setAttribute('cx', rx);
+    reticleOuter.setAttribute('cy', ry);
+    reticleInner.setAttribute('cx', rx);
+    reticleInner.setAttribute('cy', ry);
+    trajectoryCurrent.setAttribute('cx', rx);
+    trajectoryCurrent.setAttribute('cy', ry);
+
+    // Crosshair
+    const crosshairs = speakerReticle.querySelectorAll('.crosshair');
+    crosshairs[0].setAttribute('x1', rx);
+    crosshairs[0].setAttribute('y1', ry - 68);
+    crosshairs[0].setAttribute('x2', rx);
+    crosshairs[0].setAttribute('y2', ry - 18);
+    crosshairs[1].setAttribute('x1', rx);
+    crosshairs[1].setAttribute('y1', ry + 18);
+    crosshairs[1].setAttribute('x2', rx);
+    crosshairs[1].setAttribute('y2', ry + 68);
+    crosshairs[2].setAttribute('x1', rx - 68);
+    crosshairs[2].setAttribute('y1', ry);
+    crosshairs[2].setAttribute('x2', rx - 18);
+    crosshairs[2].setAttribute('y2', ry);
+    crosshairs[3].setAttribute('x1', rx + 18);
+    crosshairs[3].setAttribute('y1', ry);
+    crosshairs[3].setAttribute('x2', rx + 68);
+    crosshairs[3].setAttribute('y2', ry);
+  }
+
+  function drawCropTrajectory() {
+    if (!cropWindows.length) return;
+
+    const fps = 30;
+    const duration = segments.length > 0 ? segments[segments.length - 1].end_ms : 30000;
+    const totalFrames = Math.ceil(duration / 1000 * fps);
+
+    let pathData = '';
+    cropWindows.forEach((cw, i) => {
+      const cx = (cw.x + cw.width / 2) * 1080;
+      const cy = (cw.y + cw.height / 2) * 1920;
+      if (i === 0) {
+        pathData += `M ${cx} ${cy}`;
+      } else {
+        pathData += ` L ${cx} ${cy}`;
+      }
+    });
+
+    trajectoryPath.setAttribute('d', pathData);
+  }
+
+  // ---- Sparkline (Crop Trajectory) ----
+  function drawSparkline() {
+    if (!cropWindows.length) return;
+
+    const width = 400;
+    const height = 100;
+    const padding = 10;
+    const innerWidth = width - padding * 2;
+    const innerHeight = height - padding * 2;
+
+    // Grid lines
+    let gridHtml = '';
+    for (let i = 1; i <= 4; i++) {
+      const y = padding + (innerHeight / 4) * i;
+      gridHtml += `<line x1="${padding}" y1="${y}" x2="${width - padding}" y2="${y}"/>`;
+    }
+    for (let i = 1; i <= 9; i++) {
+      const x = padding + (innerWidth / 9) * i;
+      gridHtml += `<line x1="${x}" y1="${padding}" x2="${x}" y2="${height - padding}"/>`;
+    }
+    sparklineGrid.innerHTML = gridHtml;
+
+    // Path data
+    const fps = 30;
+    const duration = segments.length > 0 ? segments[segments.length - 1].end_ms : 30000;
+    const totalFrames = Math.ceil(duration / 1000 * fps);
+
+    const xPoints = [];
+    cropWindows.forEach((cw, i) => {
+      const cx = (cw.x + cw.width / 2);
+      xPoints.push(cx);
+    });
+
+    if (xPoints.length < 2) return;
+
+    // Normalize x range for better visualization
+    const minX = Math.min(...xPoints);
+    const maxX = Math.max(...xPoints);
+    const rangeX = maxX - minX || 1;
+
+    let pathData = '';
+    let areaData = '';
+    xPoints.forEach((cx, i) => {
+      const x = padding + (i / (xPoints.length - 1)) * innerWidth;
+      const normalizedX = (cx - minX) / rangeX;
+      const y = padding + innerHeight - normalizedX * innerHeight;
+
+      if (i === 0) {
+        pathData += `M ${x} ${y}`;
+        areaData += `M ${x} ${height - padding} L ${x} ${y}`;
+      } else {
+        pathData += ` L ${x} ${y}`;
+        areaData += ` L ${x} ${y}`;
+      }
+    });
+    areaData += ` L ${width - padding} ${height - padding} Z`;
+
+    sparklinePath.setAttribute('d', pathData);
+    sparklineArea.setAttribute('d', areaData);
+    sparklineAxis.setAttribute('y1', padding + innerHeight / 2);
+    sparklineAxis.setAttribute('y2', padding + innerHeight / 2);
+    sparklineAxis.setAttribute('x1', padding);
+    sparklineAxis.setAttribute('x2', width - padding);
+  }
+
+  function updateSparklineCurrent() {
+    const time = player.currentTime * 1000;
+    const duration = segments.length > 0 ? segments[segments.length - 1].end_ms : 30000;
+    const progress = Math.min(1, Math.max(0, time / duration));
+    const width = 400;
+    const padding = 10;
+    const innerWidth = width - padding * 2;
+    const x = padding + progress * innerWidth;
+
+    // Find corresponding y from path
+    const fps = 30;
+    const frame = Math.floor(time / 1000 * fps);
+    const cw = cropWindows.find(w => w.frame_idx === frame) || cropWindows[cropWindows.length - 1] || cropWindows[0];
+
+    if (cw) {
+      const cx = (cw.x + cw.width / 2);
+      const xPoints = cropWindows.map(w => (w.x + w.width / 2));
+      const minX = Math.min(...xPoints);
+      const maxX = Math.max(...xPoints);
+      const rangeX = maxX - minX || 1;
+      const normalizedX = (cx - minX) / rangeX;
+      const y = padding + innerWidth - normalizedX * innerWidth;
+      sparklineCurrent.setAttribute('cx', x);
+      sparklineCurrent.setAttribute('cy', y);
+    }
+  }
+
+  // ---- Live Captions ----
+  function buildCaptionWords() {
+    captionWordsCache = [];
+    segments.forEach((seg, idx) => {
+      captionWordsCache.push({
+        index: idx,
+        word: seg.word,
+        start_ms: seg.start_ms,
+        end_ms: seg.end_ms,
+        element: null
+      });
+    });
+  }
+
+  function renderCaptions() {
+    // Group words into lines by timing (approx 2-3 words per line)
+    const lines = [];
+    let currentLine = [];
+    let lineStart = 0;
+
+    captionWordsCache.forEach((cw, i) => {
+      currentLine.push(cw);
+      if (currentLine.length >= 3 || i === captionWordsCache.length - 1) {
+        lines.push({ words: [...currentLine], start: currentLine[0].start_ms, end: currentLine[currentLine.length - 1].end_ms });
+        currentLine = [];
+      }
+    });
+
+    // For now, show current word only (lower third)
+    captionWords.innerHTML = '';
+  }
+
+  function updateCaptions() {
+    const time = player.currentTime * 1000;
+    const currentSeg = segments.find(s => s.start_ms <= time && time < s.end_ms);
+
+    if (currentSeg) {
+      // Build word spans for the current segment and surrounding context
+      const wordsHtml = segments.map((seg, idx) => {
+        let cls = 'caption-word';
+        if (seg === currentSeg) cls += ' active';
+        else if (seg.end_ms <= time) cls += ' spoken';
+        return `<span class="${cls}" data-index="${idx}">${escapeHtml(seg.word)}</span>`;
+      }).join(' ');
+
+      captionWords.innerHTML = wordsHtml;
+      captionLine.style.opacity = '1';
+      captionLine.classList.toggle('calm-mode', calmMode);
+    } else {
+      captionLine.style.opacity = '0';
+    }
+  }
+
+  // ---- Transcript Timeline ----
+  function buildTranscriptSegments() {
+    let html = '';
+    segments.forEach((seg, idx) => {
+      const timeStr = formatTime(seg.start_ms);
+      const confidencePct = Math.round(seg.confidence * 100);
+      html += `
+        <div class="transcript-segment" data-index="${idx}" role="listitem" tabindex="0" aria-label="Word: ${escapeHtml(seg.word)}, time: ${timeStr}, confidence: ${confidencePct}%">
+          <span class="segment-time" data-time="${seg.start_ms}">${timeStr}</span>
+          <span class="segment-word">${escapeHtml(seg.word)}</span>
+          <span class="segment-confidence">${confidencePct}%</span>
+        </div>
+      `;
+    });
+    transcriptTimeline.innerHTML = html;
+
+    // Add click handlers
+    $$('.transcript-segment').forEach(el => {
+      el.addEventListener('click', () => {
+        const idx = parseInt(el.dataset.index, 10);
+        const seg = segments[idx];
+        if (seg) {
+          player.currentTime = seg.start_ms / 1000;
+          updateTimecode();
+          updateScrubber();
+          updateCaptions();
+          updateTranscriptHighlight();
+          updateSafeZoneOverlay();
+          updateSparklineCurrent();
+          if (!isPlaying) player.play().catch(() => {});
+        }
+      });
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.click();
+        }
+      });
+    });
+  }
+
+  function updateTranscriptHighlight() {
+    const time = player.currentTime * 1000;
+    const currentIdx = segments.findIndex(s => s.start_ms <= time && time < s.end_ms);
+
+    if (currentIdx !== lastCaptionIndex) {
+      $$('.transcript-segment').forEach((el, idx) => {
+        const isCurrent = idx === currentIdx;
+        el.classList.toggle('current', isCurrent);
+        el.classList.toggle('playing', isCurrent && isPlaying);
+        if (isCurrent) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+      lastCaptionIndex = currentIdx;
+    }
+  }
+
+  // Transcript search filter
+  transcriptSearch.addEventListener('input', () => {
+    const query = transcriptSearch.value.toLowerCase().trim();
+    $$('.transcript-segment').forEach(el => {
+      const word = el.querySelector('.segment-word').textContent.toLowerCase();
+      const time = el.querySelector('.segment-time').textContent;
+      const match = !query || word.includes(query) || time.includes(query);
+      el.style.display = match ? 'flex' : 'none';
+    });
   });
-  drawCrop(t);
-});
 
-function drawCrop(t) {
-  const fps = 30;
-  const frame = Math.floor(t / 1000 * fps);
-  const cw = manifest.crop_windows.find(w => w.frame_idx === frame) || manifest.crop_windows[0];
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = '#00d4aa';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(cw.x * canvas.width, cw.y * canvas.height, cw.width * canvas.width, cw.height * canvas.height);
-  ctx.fillStyle = 'rgba(0,212,170,0.1)';
-  ctx.fillRect(cw.x * canvas.width, cw.y * canvas.height, cw.width * canvas.width, cw.height * canvas.height);
-}
-drawCrop(0);
+  // ---- Hook Title Live Sync ----
+  hookInput.addEventListener('input', () => {
+    const val = hookInput.value;
+    hookBannerText.textContent = val || 'Untitled Clip';
+    hookCharCount.textContent = `${val.length}/80`;
+    hookCharCount.style.color = val.length > 70 ? '#ff4d6a' : (val.length > 60 ? '#ffb800' : 'var(--fg-muted)');
+  });
 
-function formatTime(ms) {
-  const s = Math.floor(ms / 1000);
-  const m = Math.floor(s / 60);
-  return `${m}:${(s % 60).toString().padStart(2,'0')}.${(ms % 1000).toString().padStart(3,'0')}`;
-}
+  // ---- Theme Toggle ----
+  themeToggles.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const theme = btn.dataset.theme;
+      if (theme === currentTheme) return;
+
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+
+      themeToggles.forEach(b => {
+        b.setAttribute('aria-pressed', b.dataset.theme === theme);
+        b.classList.toggle('active', b.dataset.theme === theme);
+      });
+
+      // Regenerate poster for new theme
+      generatePoster();
+    });
+  });
+
+  // ---- Platform Pills ----
+  platformPills.forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentPlatform = btn.dataset.platform;
+      platformPills.forEach(b => {
+        b.setAttribute('aria-pressed', b.dataset.platform === currentPlatform);
+        b.classList.toggle('active', b.dataset.platform === currentPlatform);
+      });
+      // Update render command for platform
+      updateRenderCommand();
+    });
+  });
+
+  // ---- Calm Mode Toggle ----
+  calmToggle.addEventListener('click', () => {
+    calmMode = !calmMode;
+    calmToggle.setAttribute('aria-pressed', calmMode);
+    calmToggle.classList.toggle('active', calmMode);
+    captionLine.classList.toggle('calm-mode', calmMode);
+    updateCaptions();
+  });
+
+  // ---- Safe Zone Toggle ----
+  safeZoneToggle.addEventListener('click', () => {
+    safeZoneVisible = !safeZoneVisible;
+    safeZoneToggle.setAttribute('aria-pressed', safeZoneVisible);
+    safeZoneToggle.classList.toggle('active', safeZoneVisible);
+    safeZoneOverlay.classList.toggle('hidden', !safeZoneVisible);
+  });
+
+  // ---- Export Manifest JSON ----
+  exportBtn.addEventListener('click', () => {
+    const exportData = {
+      job_id: jobId,
+      hook_title: hookInput.value,
+      platform: currentPlatform,
+      calm_mode: calmMode,
+      theme: currentTheme,
+      video: outputVideo,
+      segments: segments,
+      crop_windows: cropWindows,
+      virality: virality,
+      composite_score: compositeScore,
+      exported_at: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${jobId}_manifest.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // ---- Copy Render Command ----
+  copyRenderBtn.addEventListener('click', async () => {
+    const text = renderCommandCode.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      copyRenderBtn.textContent = 'Copied!';
+      copyRenderBtn.classList.add('copied');
+      setTimeout(() => {
+        copyRenderBtn.textContent = 'Copy';
+        copyRenderBtn.classList.remove('copied');
+      }, 2000);
+    } catch (e) {
+      copyRenderBtn.textContent = 'Failed';
+      setTimeout(() => { copyRenderBtn.textContent = 'Copy'; }, 2000);
+    }
+  });
+
+  // ---- Render Command Generation ----
+  function updateRenderCommand() {
+    const platformParams = {
+      tiktok: { width: 1080, height: 1920, fps: 30, codec: 'libx264', preset: 'fast', crf: 22 },
+      reels: { width: 1080, height: 1920, fps: 30, codec: 'libx264', preset: 'medium', crf: 20 },
+      shorts: { width: 1080, height: 1920, fps: 60, codec: 'libx264', preset: 'slow', crf: 18 }
+    };
+    const p = platformParams[currentPlatform] || platformParams.tiktok;
+
+    // Build filtergraph from crop trajectory
+    let filtergraph = '';
+    if (cropWindows.length > 0) {
+      const keyframes = cropWindows
+        .filter((_, i) => i % Math.max(1, Math.floor(cropWindows.length / 10)) === 0)
+        .map(cw => `${cw.frame_idx / 30} ${cw.x} ${cw.y} ${cw.width} ${cw.height}`)
+        .join('; ');
+
+      filtergraph = `[0:v]crop=ih*9/16:ih:(ow-iw)/2:0,scale=${p.width}:${p.height}:flags=lanczos,setsar=1[v];[v]drawtext=fontfile=/path/to/font.ttf:text='${escapeHtml(hookInput.value)}':fontcolor=white:fontsize=48:x=(w-tw)/2:y=80:box=1:boxcolor=black@0.7:boxborderw=10[out]`;
+    } else {
+      filtergraph = `[0:v]crop=ih*9/16:ih:(ow-iw)/2:0,scale=${p.width}:${p.height}:flags=lanczos,setsar=1[v];[v]drawtext=fontfile=/path/to/font.ttf:text='${escapeHtml(hookInput.value)}':fontcolor=white:fontsize=48:x=(w-tw)/2:y=80:box=1:boxcolor=black@0.7:boxborderw=10[out]`;
+    }
+
+    const cmd = `ffmpeg -y -i "${sourceVideo}" -filter_complex "${filtergraph}" -map "[out]" -map 0:a? -c:v ${p.codec} -preset ${p.preset} -crf ${p.crf} -r ${p.fps} -c:a aac -b:a 128k -movflags +faststart "${jobId}_${currentPlatform}_final.mp4"`;
+
+    // Syntax highlight
+    const highlighted = cmd
+      .replace(/(ffmpeg)/g, '<span class="cmd-binary">$1</span>')
+      .replace(/(-[a-zA-Z]+)/g, '<span class="cmd-flag">$1</span>')
+      .replace(/("(?:[^"\\]|\\.)*")/g, '<span class="cmd-path">$1</span>')
+      .replace(/(\\d+)/g, '<span class="cmd-value">$1</span>');
+
+    renderCommandCode.innerHTML = highlighted;
+  }
+
+  // ---- Score Ring Animation ----
+  function animateScoreRing() {
+    const circumference = 2 * Math.PI * 45; // 283
+    const offset = circumference - (compositeScore / 100) * circumference;
+    scoreRingProgress.style.strokeDashoffset = offset;
+    scoreRingNumber.textContent = compositeScore;
+  }
+
+  // ---- Rationale Bullets ----
+  function renderRationaleBullets() {
+    const rationale = virality.rationale || '';
+    const parts = rationale.split('. ').filter(p => p.trim().length > 0);
+    let html = '';
+    parts.forEach(part => {
+      html += `<div class="rationale-bullet">${escapeHtml(part.trim())}</div>`;
+    });
+    if (!html) {
+      html = '<div class="rationale-bullet">Moderate virality potential. Analyze transcript for improvements.</div>';
+    }
+    const container = $('#rationale-bullets');
+    if (container) container.innerHTML = html;
+  }
+
+  // ---- Escape HTML ----
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // ---- Keyboard Shortcuts ----
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    switch (e.key) {
+      case ' ':
+      case 'k':
+        e.preventDefault();
+        togglePlay();
+        break;
+      case 'ArrowLeft':
+      case 'j':
+        e.preventDefault();
+        player.currentTime = Math.max(0, player.currentTime - 5);
+        break;
+      case 'ArrowRight':
+      case 'l':
+        e.preventDefault();
+        player.currentTime = Math.min(player.duration, player.currentTime + 5);
+        break;
+      case 'm':
+        calmMode = !calmMode;
+        calmToggle.click();
+        break;
+      case 's':
+        safeZoneVisible = !safeZoneVisible;
+        safeZoneToggle.click();
+        break;
+    }
+  });
+
+  // ---- Initialize ----
+  function init() {
+    initVideo();
+    buildCaptionWords();
+    renderCaptions();
+    buildTranscriptSegments();
+    updateRenderCommand();
+    animateScoreRing();
+    renderRationaleBullets();
+    hookBannerText.textContent = hookTitle || 'Untitled Clip';
+    hookCharCount.textContent = `${(hookTitle || '').length}/80`;
+
+    // Set initial theme
+    document.documentElement.setAttribute('data-theme', currentTheme);
+
+    // Initial poster
+    generatePoster();
+
+    // Resize handler for poster
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(generatePoster, 100);
+    });
+  }
+
+  // Start when DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
 </script>
 </body>
 </html>'''
@@ -893,13 +3055,56 @@ function formatTime(ms) {
 
         manifest_json = manifest.to_json()
 
-        html = self.template.replace("{{job_id}}", manifest.job_id)
-        html = html.replace("{{status}}", "completed")
+        # Calculate composite score
+        composite_score = round((manifest.virality.hook + manifest.virality.engagement + manifest.virality.value + manifest.virality.shareability) / 4)
+
+        # Generate hook title from first few words or use job_id
+        hook_title = ""
+        if manifest.segments:
+            first_words = [s.word for s in manifest.segments[:8]]
+            hook_title = " ".join(first_words)
+            if len(hook_title) > 80:
+                hook_title = hook_title[:77] + "..."
+        if not hook_title:
+            hook_title = manifest.job_id
+
+        # Generate rationale bullets
+        rationale_parts = manifest.virality.rationale.split(". ") if manifest.virality.rationale else []
+        rationale_bullets = ""
+        for part in rationale_parts:
+            part = part.strip()
+            if part:
+                rationale_bullets += f'<div class="rationale-bullet">{part}</div>'
+        if not rationale_bullets:
+            rationale_bullets = '<div class="rationale-bullet">Moderate virality potential. Analyze transcript for improvements.</div>'
+
+        # Generate transcript segments HTML
+        transcript_segments = ""
+        for i, seg in enumerate(manifest.segments):
+            time_str = self._format_time_ms(seg.start_ms)
+            confidence_pct = round(seg.confidence * 100)
+            transcript_segments += f'<div class="transcript-segment" data-index="{i}" role="listitem" tabindex="0" aria-label="Word: {seg.word}, time: {time_str}, confidence: {confidence_pct}%"><span class="segment-time" data-time="{seg.start_ms}">{time_str}</span><span class="segment-word">{seg.word}</span><span class="segment-confidence">{confidence_pct}%</span></div>'
+
+        if not transcript_segments:
+            transcript_segments = '<div class="transcript-segment" style="color: var(--fg-muted); justify-content: center;">No transcript segments available</div>'
+
+        # Generate FFmpeg render command preview
+        render_command = self._generate_render_command_preview(manifest)
+
+        html = self.template
+        html = html.replace("{{job_id}}", manifest.job_id)
+        html = html.replace("{{composite_score}}", str(composite_score))
+        html = html.replace("{{hook_title}}", hook_title)
+        html = html.replace("{{hook_title_length}}", str(len(hook_title)))
+        html = html.replace("{{output_video}}", manifest.output_video)
+        html = html.replace("{{source_video}}", manifest.source_video)
         html = html.replace("{{hook}}", str(manifest.virality.hook))
         html = html.replace("{{engagement}}", str(manifest.virality.engagement))
         html = html.replace("{{value}}", str(manifest.virality.value))
         html = html.replace("{{shareability}}", str(manifest.virality.shareability))
-        html = html.replace("{{rationale}}", manifest.virality.rationale)
+        html = html.replace("{{rationale_bullets}}", rationale_bullets)
+        html = html.replace("{{transcript_segments}}", transcript_segments)
+        html = html.replace("{{render_command}}", render_command)
         html = html.replace("{{manifest_json}}", manifest_json)
 
         index_path = out_dir / "index.html"
@@ -911,6 +3116,55 @@ function formatTime(ms) {
         self.build_assets(str(out_dir))
 
         return str(index_path)
+
+    def _format_time_ms(self, ms: int) -> str:
+        total_seconds = ms // 1000
+        minutes = total_seconds // 60
+        seconds = total_seconds % 60
+        centiseconds = (ms % 1000) // 10
+        return f"{minutes:02d}:{seconds:02d}.{centiseconds:02d}"
+
+    def _generate_render_command_preview(self, manifest: ClipManifest) -> str:
+        """Generate a preview FFmpeg render command for the clip."""
+        source = manifest.source_video
+        job_id = manifest.job_id
+        hook_title = ""
+        if manifest.segments:
+            first_words = [s.word for s in manifest.segments[:8]]
+            hook_title = " ".join(first_words)
+            if len(hook_title) > 80:
+                hook_title = hook_title[:77] + "..."
+        if not hook_title:
+            hook_title = manifest.job_id
+
+        # Escape for shell
+        hook_escaped = hook_title.replace("'", "'\\''")
+        source_escaped = source.replace("'", "'\\''")
+
+        # Build filtergraph from crop windows
+        crop_windows = manifest.crop_windows
+        if crop_windows:
+            keyframes = []
+            for i, cw in enumerate(crop_windows):
+                if i % max(1, len(crop_windows) // 10) == 0:
+                    t = cw.frame_idx / 30
+                    keyframes.append(f"{t} {cw.x:.4f} {cw.y:.4f} {cw.width:.4f} {cw.height:.4f}")
+            if len(keyframes) >= 2:
+                # Simplified sendcmd approach for smooth trajectory
+                sendcmd_parts = []
+                for kf in keyframes:
+                    parts = kf.split()
+                    # parts: [t, x, y, w, h]
+                    sendcmd_parts.append(f"sendcmd=c='{parts[0]} crop x {parts[1]}; {parts[0]} crop y {parts[2]}; {parts[0]} crop w {parts[3]}; {parts[0]} crop h {parts[4]}'")
+                filtergraph = f"[0:v]{','.join(sendcmd_parts)},crop=ih*9/16:ih:(ow-iw)/2:0,scale=1080:1920:flags=lanczos,setsar=1,drawtext=fontfile=/path/to/font.ttf:text='{hook_escaped}':fontcolor=white:fontsize=48:x=(w-tw)/2:y=80:box=1:boxcolor=black@0.7:boxborderw=10[v]"
+            else:
+                cw = crop_windows[0]
+                filtergraph = f"[0:v]crop=iw*{cw.width:.4f}:ih*{cw.height:.4f}:iw*{cw.x:.4f}:ih*{cw.y:.4f},scale=1080:1920:flags=lanczos,setsar=1,drawtext=fontfile=/path/to/font.ttf:text='{hook_escaped}':fontcolor=white:fontsize=48:x=(w-tw)/2:y=80:box=1:boxcolor=black@0.7:boxborderw=10[v]"
+        else:
+            filtergraph = f"[0:v]crop=ih*9/16:ih:(ow-iw)/2:0,scale=1080:1920:flags=lanczos,setsar=1,drawtext=fontfile=/path/to/font.ttf:text='{hook_escaped}':fontcolor=white:fontsize=48:x=(w-tw)/2:y=80:box=1:boxcolor=black@0.7:boxborderw=10[v]"
+
+        cmd = f"ffmpeg -y -i '{source_escaped}' -filter_complex \"{filtergraph}\" -map \"[v]\" -map 0:a? -c:v libx264 -preset fast -crf 22 -r 30 -c:a aac -b:a 128k -movflags +faststart \"{job_id}_tiktok_final.mp4\""
+        return cmd
 
     def build_assets(self, output_dir: str) -> None:
         pass
