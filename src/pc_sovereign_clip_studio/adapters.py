@@ -8,31 +8,29 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import sqlite3
 import subprocess
-import uuid
 from pathlib import Path
 from typing import Any
 
 from .domain import (
-    WordSegment,
-    CropWindow,
-    ViralityAxes,
-    ClipManifest,
-    CaptionStyle,
     CalmModeConfig,
+    CaptionStyle,
+    ClipManifest,
+    CropWindow,
     Job,
     JobStatus,
+    ViralityAxes,
+    WordSegment,
 )
 from .ports import (
-    Transcriber,
-    Cropper,
-    ViralityScorer,
     CaptionRenderer,
-    VideoProcessor,
+    Cropper,
     JobStore,
     ReviewApp,
+    Transcriber,
+    VideoProcessor,
+    ViralityScorer,
 )
 
 
@@ -59,6 +57,7 @@ class StdlibTranscriber(Transcriber):
                     "-oj",  # JSON output
                     "-l", language or "auto",
                 ],
+                check=False,
                 capture_output=True,
                 text=True,
                 timeout=300,
@@ -296,6 +295,7 @@ class StdlibCropper(Cropper):
                     "-of", "json",
                     video_path,
                 ],
+                check=False,
                 capture_output=True,
                 text=True,
                 timeout=30,
@@ -310,7 +310,7 @@ class StdlibCropper(Cropper):
                     "fps": num / den,
                     "duration": float(stream["duration"]),
                 }
-        except Exception:
+        except (json.JSONDecodeError, KeyError, IndexError, ValueError, ZeroDivisionError):
             pass
         return {"width": 1920, "height": 1080, "fps": 30, "duration": 10}
 
@@ -418,13 +418,13 @@ class StdlibCaptionRenderer(CaptionRenderer):
     ) -> str:
         lines = []
         lines.append("[Script Info]")
-        lines.append(f"Title: Captions")
-        lines.append(f"Original Script: pc_sovereign_clip_studio")
-        lines.append(f"ScriptType: v4.00+")
+        lines.append("Title: Captions")
+        lines.append("Original Script: pc_sovereign_clip_studio")
+        lines.append("ScriptType: v4.00+")
         lines.append(f"PlayResX: {video_width}")
         lines.append(f"PlayResY: {video_height}")
-        lines.append(f"WrapStyle: 2")
-        lines.append(f"ScaledBorderAndShadow: yes")
+        lines.append("WrapStyle: 2")
+        lines.append("ScaledBorderAndShadow: yes")
         lines.append("")
 
         lines.append("[V4+ Styles]")
@@ -458,7 +458,7 @@ class StdlibCaptionRenderer(CaptionRenderer):
 
             effect = ""
             if style.animation == "fade":
-                effect = f"\\fad(100,100)"
+                effect = "\\fad(100,100)"
             elif style.animation == "typewriter":
                 effect = f"\\t({seg.start_ms},{seg.end_ms},\\alpha&H00&)"
             elif style.animation == "karaoke":
@@ -509,7 +509,7 @@ class StdlibCaptionRenderer(CaptionRenderer):
             "-c:a", "copy",
             output_path,
         ]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=300)
         if result.returncode != 0:
             raise RuntimeError(f"FFmpeg burn failed: {result.stderr}")
 
@@ -530,7 +530,7 @@ class StdlibVideoProcessor(VideoProcessor):
             "-c:a", "pcm_s16le",
             output_path,
         ]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=120)
         if result.returncode != 0:
             raise RuntimeError(f"Audio extraction failed: {result.stderr}")
 
@@ -547,6 +547,7 @@ class StdlibVideoProcessor(VideoProcessor):
                     "-of", "json",
                     video_path,
                 ],
+                check=False,
                 capture_output=True,
                 text=True,
                 timeout=30,
@@ -562,7 +563,7 @@ class StdlibVideoProcessor(VideoProcessor):
                     "duration": float(stream["duration"]),
                     "codec": stream["codec_name"],
                 }
-        except Exception:
+        except (json.JSONDecodeError, KeyError, IndexError, ValueError, ZeroDivisionError):
             pass
         return {"width": 1920, "height": 1080, "fps": 30, "duration": 10, "codec": "h264"}
 
@@ -577,7 +578,7 @@ class StdlibVideoProcessor(VideoProcessor):
             "-c:a", "copy",
             output_path,
         ]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=300)
         if result.returncode != 0:
             raise RuntimeError(f"Crop failed: {result.stderr}")
 
@@ -598,7 +599,7 @@ class StdlibVideoProcessor(VideoProcessor):
                 "-c", "copy",
                 output_path,
             ]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=300)
             if result.returncode != 0:
                 raise RuntimeError(f"Concat failed: {result.stderr}")
         finally:
@@ -637,8 +638,9 @@ class StdlibJobStore(JobStore):
     def _encrypt(self, data: str) -> str:
         if not data:
             return ""
-        from cryptography.fernet import Fernet
         import base64
+
+        from cryptography.fernet import Fernet
         key = base64.urlsafe_b64encode(self.encryption_key)
         f = Fernet(key)
         return f.encrypt(data.encode()).decode()
@@ -646,8 +648,9 @@ class StdlibJobStore(JobStore):
     def _decrypt(self, data: str) -> str:
         if not data:
             return ""
-        from cryptography.fernet import Fernet
         import base64
+
+        from cryptography.fernet import Fernet
         key = base64.urlsafe_b64encode(self.encryption_key)
         f = Fernet(key)
         return f.decrypt(data.encode()).decode()

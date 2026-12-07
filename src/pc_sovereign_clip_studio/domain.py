@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import json
 import uuid
-from dataclasses import dataclass, field, asdict
-from datetime import datetime
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any, Literal
 
@@ -156,7 +156,7 @@ class ClipManifest:
     crop_windows: list[CropWindow]
     virality: ViralityAxes
     metadata: dict[str, Any] = field(default_factory=dict)
-    created_at: str = field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat().replace("+00:00", "Z"))
     budget_cents: int = 781000
 
     def to_json(self) -> str:
@@ -184,8 +184,8 @@ class Job:
     status: JobStatus
     manifest: ClipManifest | None = None
     error: str | None = None
-    created_at: str = field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
-    updated_at: str = field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat().replace("+00:00", "Z"))
+    updated_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat().replace("+00:00", "Z"))
     budget_cents: int = 781000
     spent_cents: int = 0
 
@@ -211,10 +211,10 @@ class Job:
     def update_status(self, status: JobStatus, error: str | None = None):
         self.status = status
         self.error = error
-        self.updated_at = datetime.utcnow().isoformat() + "Z"
+        self.updated_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
     def add_spent(self, cents: int):
         self.spent_cents += cents
         if self.spent_cents > self.budget_cents:
             raise ValueError(f"Budget exceeded: {self.spent_cents} > {self.budget_cents}")
-        self.updated_at = datetime.utcnow().isoformat() + "Z"
+        self.updated_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")

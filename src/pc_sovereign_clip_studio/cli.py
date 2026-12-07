@@ -11,33 +11,31 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .domain import (
-    WordSegment,
-    CropWindow,
-    ViralityAxes,
-    ClipManifest,
-    CaptionStyle,
-    CalmModeConfig,
-    Job,
-    JobStatus,
-)
-from .ports import (
-    Transcriber,
-    Cropper,
-    ViralityScorer,
-    CaptionRenderer,
-    VideoProcessor,
-    JobStore,
-    ReviewApp,
-)
 from .adapters import (
-    StdlibTranscriber,
-    StdlibCropper,
-    StdlibViralityScorer,
     StdlibCaptionRenderer,
-    StdlibVideoProcessor,
+    StdlibCropper,
     StdlibJobStore,
     StdlibReviewApp,
+    StdlibTranscriber,
+    StdlibVideoProcessor,
+    StdlibViralityScorer,
+)
+from .domain import (
+    CalmModeConfig,
+    CaptionStyle,
+    ClipManifest,
+    Job,
+    JobStatus,
+    WordSegment,
+)
+from .ports import (
+    CaptionRenderer,
+    Cropper,
+    JobStore,
+    ReviewApp,
+    Transcriber,
+    VideoProcessor,
+    ViralityScorer,
 )
 
 
@@ -295,7 +293,7 @@ def cmd_pipeline(args: list[str]) -> int:
         })
         return 0
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - catch-all for pipeline error reporting
         job.update_status(JobStatus.FAILED, str(e))
         store.update(job)
         _print_json({"job_id": job.id, "status": "failed", "error": str(e)})

@@ -10,14 +10,14 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from .domain import (
-    WordSegment,
-    CropWindow,
-    ViralityAxes,
-    ClipManifest,
-    CaptionStyle,
     CalmModeConfig,
+    CaptionStyle,
+    ClipManifest,
+    CropWindow,
     Job,
     JobStatus,
+    ViralityAxes,
+    WordSegment,
 )
 
 
