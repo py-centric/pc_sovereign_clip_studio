@@ -1,0 +1,15 @@
+[project]
+name = "pc_sovereign_clip_studio"
+layer = "layer2_domain_engines"
+layer_code = "L2"
+version = "0.1.0"
+engagement_tier = "client"
+license_posture = "osi-permissive"
+license = "MIT"
+spec = "docs/subsystems/layer2_domain_ai_fintech/pc_sovereign_clip_studio.md"
+
+[surfaces]
+ui = { status = "none", target = "none" }
+tui = { status = "none", target = "none" }
+cli = { status = "active", target = "python-stdlib" }
+mcp = { status = "optional", target = "stdio-jsonrpc" }
