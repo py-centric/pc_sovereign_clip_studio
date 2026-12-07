@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +32,6 @@ from .domain import (
 from .ports import (
     CaptionRenderer,
     Cropper,
-    JobStore,
     ReviewApp,
     Transcriber,
     VideoProcessor,
@@ -59,7 +59,7 @@ def _get_adapters() -> dict[str, Any]:
 
 
 def cmd_transcribe(args: list[str]) -> int:
-    if len(args) < 2:
+    if len(args) < 1:
         print("Usage: transcribe <media_path> [language]", file=sys.stderr)
         return 1
 
@@ -68,7 +68,7 @@ def cmd_transcribe(args: list[str]) -> int:
 
     adapters = _get_adapters()
     segments = adapters["transcriber"].transcribe(media_path, language)
-    _print_json([s.__dict__ for s in segments])
+    _print_json([asdict(s) for s in segments])
     return 0
 
 
@@ -96,7 +96,7 @@ def cmd_crop(args: list[str]) -> int:
 
     result = {
         "video_info": info,
-        "crop_windows": [cw.__dict__ for cw in crop_windows],
+        "crop_windows": [asdict(cw) for cw in crop_windows],
         "filtergraph": filtergraph,
     }
     _print_json(result)
@@ -201,8 +201,9 @@ def cmd_pipeline(args: list[str]) -> int:
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    db_path = str(out_dir / "jobs.db")
+    store = StdlibJobStore(db_path)
     adapters = _get_adapters()
-    store: JobStore = adapters["store"]
     transcriber: Transcriber = adapters["transcriber"]
     cropper: Cropper = adapters["cropper"]
     scorer: ViralityScorer = adapters["scorer"]
@@ -289,7 +290,7 @@ def cmd_pipeline(args: list[str]) -> int:
             "output_video": final_path,
             "captions_ass": ass_path,
             "review_index": index_path,
-            "virality": virality.__dict__,
+            "virality": asdict(virality),
         })
         return 0
 

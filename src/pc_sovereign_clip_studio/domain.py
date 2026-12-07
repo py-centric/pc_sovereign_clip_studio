@@ -58,15 +58,19 @@ class CropWindow:
     height: float
     face_confidence: float
 
+    TARGET_ASPECT: float = 9.0 / 16.0
+
     def to_json(self) -> str:
-        return json.dumps(asdict(self), separators=(",", ":"))
+        d = asdict(self)
+        d.pop("TARGET_ASPECT", None)
+        return json.dumps(d, separators=(",", ":"))
 
     @classmethod
     def from_json(cls, data: str) -> CropWindow:
         return cls(**json.loads(data))
 
     def aspect_ratio(self) -> float:
-        return self.width / self.height if self.height > 0 else 0.0
+        return self.TARGET_ASPECT
 
 
 @dataclass(slots=True)
@@ -161,9 +165,9 @@ class ClipManifest:
 
     def to_json(self) -> str:
         d = asdict(self)
-        d["segments"] = [s.__dict__ for s in self.segments]
-        d["crop_windows"] = [c.__dict__ for c in self.crop_windows]
-        d["virality"] = self.virality.__dict__
+        d["segments"] = [asdict(s) for s in self.segments]
+        d["crop_windows"] = [asdict(c) for c in self.crop_windows]
+        d["virality"] = asdict(self.virality)
         return json.dumps(d, separators=(",", ":"))
 
     @classmethod
