@@ -2,7 +2,7 @@
 name = "pc_sovereign_clip_studio"
 layer = "layer2_domain_engines"
 layer_code = "L2"
-version = "0.1.0"
+version = "1.0.0"
 engagement_tier = "client"
 license_posture = "osi-permissive"
 license = "MIT"

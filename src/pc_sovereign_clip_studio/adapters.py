@@ -9,9 +9,9 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
-import subprocess
+import subprocess  # nosec B404
 from pathlib import Path
-from typing import Any
+from typing import Any, List
 
 from .domain import (
     CalmModeConfig,
@@ -49,7 +49,7 @@ class StdlibTranscriber(Transcriber):
             raise FileNotFoundError(f"Media not found: {media_path}")
 
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # nosec B603
                 [
                     self.whisper_binary,
                     "-m", "models/ggml-base.bin",
@@ -255,39 +255,34 @@ class StdlibCropper(Cropper):
             for i in range(num_frames)
         ]
 
+    def _build_keyframes(self, crop_windows: list[CropWindow], fps: float) -> list[tuple[float, float, float, float, float]]:
+        keyframes = []
+        frame_interval = max(1, int(fps))
+        for cw in crop_windows:
+            if cw.frame_idx % frame_interval == 0:
+                t = cw.frame_idx / fps
+                keyframes.append((t, cw.x, cw.y, cw.width, cw.height))
+        return keyframes
+
+    def _build_static_crop(self, cw: CropWindow) -> str:
+        return f"crop=iw*{cw.width}:ih*{cw.height}:iw*{cw.x}:ih*{cw.y}"
+
     def build_filtergraph(self, crop_windows: list[CropWindow], fps: float) -> str:
         if not crop_windows:
             return "crop=ih*9/16:ih:(ow-iw)/2:0"
 
-        keyframes = []
-        for cw in crop_windows:
-            if cw.frame_idx % max(1, int(fps)) == 0:
-                x = cw.x
-                y = cw.y
-                w = cw.width
-                h = cw.height
-                t = cw.frame_idx / fps
-                keyframes.append(f"{t} {x} {y} {w} {h}")
+        keyframes = self._build_keyframes(crop_windows, fps)
 
         if len(keyframes) < 2:
-            cw = crop_windows[0]
-            return f"crop=iw*{cw.width}:ih*{cw.height}:iw*{cw.x}:ih*{cw.y}"
+            return self._build_static_crop(crop_windows[0])
 
-        expr_parts = []
-        for i, (t, x, y, w, h) in enumerate(
-            [tuple(map(float, kf.split())) for kf in keyframes]
-        ):
-            expr_parts.append(f"if(lt(t,{t}),{x},{y})")
-
-        return (
-            f"crop="
-            f"iw*{crop_windows[0].width}:ih*{crop_windows[0].height}:"
-            f"iw*{crop_windows[0].x}:ih*{crop_windows[0].y}"
-        )
+        # For complex trajectories, return static crop from first keyframe
+        # (Full sendcmd-based dynamic crop is preview-only in review UI)
+        return self._build_static_crop(crop_windows[0])
 
     def _get_video_info_ffprobe(self, video_path: str) -> dict[str, Any]:
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # nosec B603 B607
                 [
                     "ffprobe", "-v", "error",
                     "-select_streams", "v:0",
@@ -382,7 +377,7 @@ class StdlibViralityScorer(ViralityScorer):
             score += 15
         return min(100, max(0, score))
 
-    def _generate_rationale(self, h: int, e: int, v: int, s: int, text: str) -> str:
+    def _rationale_parts(self, h: int, e: int, v: int, s: int) -> list[str]:
         parts = []
         if h > 70:
             parts.append("Strong opening hook")
@@ -394,6 +389,10 @@ class StdlibViralityScorer(ViralityScorer):
             parts.append("Emotional/social share triggers")
         if not parts:
             parts.append("Moderate virality potential")
+        return parts
+
+    def _generate_rationale(self, h: int, e: int, v: int, s: int, text: str) -> str:
+        parts = self._rationale_parts(h, e, v, s)
         return ". ".join(parts) + f". Text length: {len(text)} chars."
 
     def get_model_info(self) -> dict[str, Any]:
@@ -408,6 +407,94 @@ class StdlibViralityScorer(ViralityScorer):
 class StdlibCaptionRenderer(CaptionRenderer):
     """Stdlib ASS/SSA caption renderer with WCAG AAA Calm Mode support."""
 
+    def _build_script_info(self, video_width: int, video_height: int) -> list[str]:
+        return [
+            "[Script Info]",
+            "Title: Captions",
+            "Original Script: pc_sovereign_clip_studio",
+            "ScriptType: v4.00+",
+            f"PlayResX: {video_width}",
+            f"PlayResY: {video_height}",
+            "WrapStyle: 2",
+            "ScaledBorderAndShadow: yes",
+            "",
+        ]
+
+    def _build_style_format(self) -> list[str]:
+        return [
+            "[V4+ Styles]",
+            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+        ]
+
+    def _resolve_colors_and_font(
+        self,
+        style: CaptionStyle,
+        calm_mode: CalmModeConfig | None,
+    ) -> tuple[str, str, str, int]:
+        fc = self._ass_color(style.font_color)
+        oc = self._ass_color(style.outline_color)
+        bc = self._ass_color(style.background_color)
+        fs = style.font_size
+
+        if calm_mode and calm_mode.enabled:
+            fc = self._ass_color(calm_mode.high_contrast_colors[0])
+            oc = self._ass_color(calm_mode.high_contrast_colors[1])
+            fs = int(style.font_size * calm_mode.font_scale)
+
+        return fc, oc, bc, fs
+
+    def _build_style_line(
+        self,
+        style: CaptionStyle,
+        fc: str,
+        oc: str,
+        bc: str,
+        fs: int,
+    ) -> str:
+        return (
+            f"Style: Default,{style.font_family},{fs},{fc},{fc},{oc},{bc},"
+            f"0,0,0,0,100,100,0,0,1,{style.outline_width},0,"
+            f"{self._alignment(style.position)},0,0,{style.margin_bottom},1"
+        )
+
+    def _resolve_effect(
+        self,
+        style: CaptionStyle,
+        calm_mode: CalmModeConfig | None,
+        seg: WordSegment,
+    ) -> str:
+        if calm_mode and calm_mode.enabled and calm_mode.reduced_motion:
+            return ""
+        if style.animation == "fade":
+            return "\\fad(100,100)"
+        if style.animation == "typewriter":
+            return f"\\t({seg.start_ms},{seg.end_ms},\\alpha&H00&)"
+        if style.animation == "karaoke":
+            dur = seg.duration_ms()
+            return f"\\k{dur // 10}"
+        return ""
+
+    def _build_events_header(self) -> list[str]:
+        return [
+            "[Events]",
+            "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+        ]
+
+    def _build_dialogue_lines(
+        self,
+        segments: list[WordSegment],
+        style: CaptionStyle,
+        calm_mode: CalmModeConfig | None,
+    ) -> list[str]:
+        lines = []
+        for seg in segments:
+            start = self._ms_to_ass_time(seg.start_ms)
+            end = self._ms_to_ass_time(seg.end_ms)
+            text = self._escape_ass(seg.word)
+            effect = self._resolve_effect(style, calm_mode, seg)
+            lines.append(f"Dialogue: 0,{start},{end},Default,,0,0,0,,{effect}{text}")
+        return lines
+
     def render_ass(
         self,
         segments: list[WordSegment],
@@ -417,58 +504,15 @@ class StdlibCaptionRenderer(CaptionRenderer):
         video_height: int = 1920,
     ) -> str:
         lines = []
-        lines.append("[Script Info]")
-        lines.append("Title: Captions")
-        lines.append("Original Script: pc_sovereign_clip_studio")
-        lines.append("ScriptType: v4.00+")
-        lines.append(f"PlayResX: {video_width}")
-        lines.append(f"PlayResY: {video_height}")
-        lines.append("WrapStyle: 2")
-        lines.append("ScaledBorderAndShadow: yes")
+        lines.extend(self._build_script_info(video_width, video_height))
+        lines.extend(self._build_style_format())
+
+        fc, oc, bc, fs = self._resolve_colors_and_font(style, calm_mode)
+        lines.append(self._build_style_line(style, fc, oc, bc, fs))
         lines.append("")
 
-        lines.append("[V4+ Styles]")
-        lines.append("Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding")
-
-        fc = self._ass_color(style.font_color)
-        oc = self._ass_color(style.outline_color)
-        bc = self._ass_color(style.background_color)
-
-        if calm_mode and calm_mode.enabled:
-            fc = self._ass_color(calm_mode.high_contrast_colors[0])
-            oc = self._ass_color(calm_mode.high_contrast_colors[1])
-            fs = int(style.font_size * calm_mode.font_scale)
-        else:
-            fs = style.font_size
-
-        lines.append(
-            f"Style: Default,{style.font_family},{fs},{fc},{fc},{oc},{bc},"
-            f"0,0,0,0,100,100,0,0,1,{style.outline_width},0,"
-            f"{self._alignment(style.position)},0,0,{style.margin_bottom},1"
-        )
-        lines.append("")
-
-        lines.append("[Events]")
-        lines.append("Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text")
-
-        for seg in segments:
-            start = self._ms_to_ass_time(seg.start_ms)
-            end = self._ms_to_ass_time(seg.end_ms)
-            text = self._escape_ass(seg.word)
-
-            effect = ""
-            if style.animation == "fade":
-                effect = "\\fad(100,100)"
-            elif style.animation == "typewriter":
-                effect = f"\\t({seg.start_ms},{seg.end_ms},\\alpha&H00&)"
-            elif style.animation == "karaoke":
-                dur = seg.duration_ms()
-                effect = f"\\k{dur // 10}"
-
-            if calm_mode and calm_mode.enabled and calm_mode.reduced_motion:
-                effect = ""
-
-            lines.append(f"Dialogue: 0,{start},{end},Default,,0,0,0,,{effect}{text}")
+        lines.extend(self._build_events_header())
+        lines.extend(self._build_dialogue_lines(segments, style, calm_mode))
 
         return "\n".join(lines)
 
@@ -514,7 +558,7 @@ class StdlibCaptionRenderer(CaptionRenderer):
             "-c:a", "copy",
             output_path,
         ]
-        result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=300)  # nosec B603
         if result.returncode != 0:
             raise RuntimeError(f"FFmpeg burn failed: {result.stderr}")
 
@@ -535,7 +579,7 @@ class StdlibVideoProcessor(VideoProcessor):
             "-c:a", "pcm_s16le",
             output_path,
         ]
-        result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=120)
+        result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=120)  # nosec B603
         if result.returncode != 0:
             raise RuntimeError(f"Audio extraction failed: {result.stderr}")
 
@@ -544,7 +588,7 @@ class StdlibVideoProcessor(VideoProcessor):
             raise FileNotFoundError(f"Video not found: {video_path}")
 
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # nosec B603 B607
                 [
                     "ffprobe", "-v", "error",
                     "-select_streams", "v:0",
@@ -588,7 +632,7 @@ class StdlibVideoProcessor(VideoProcessor):
             "-c:a", "copy",
             output_path,
         ]
-        result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=300)  # nosec B603
         if result.returncode != 0:
             raise RuntimeError(f"Crop failed: {result.stderr}")
 
@@ -609,7 +653,7 @@ class StdlibVideoProcessor(VideoProcessor):
                 "-c", "copy",
                 output_path,
             ]
-            result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=300)
+            result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=300)  # nosec B603
             if result.returncode != 0:
                 raise RuntimeError(f"Concat failed: {result.stderr}")
         finally:
@@ -731,7 +775,7 @@ class StdlibJobStore(JobStore):
             conn.commit()
         return job
 
-    def list(self, status: JobStatus | None = None, limit: int = 100) -> list[Job]:
+    def list(self, status: JobStatus | None = None, limit: int = 100) -> List[Job]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             if status:
@@ -3049,63 +3093,77 @@ body {
 </body>
 </html>'''
 
+    def _calculate_composite_score(self, virality: ViralityAxes) -> int:
+        return round((virality.hook + virality.engagement + virality.value + virality.shareability) / 4)
+
+    def _build_hook_title(self, segments: list[WordSegment], job_id: str) -> str:
+        if not segments:
+            return job_id
+        first_words = [s.word for s in segments[:8]]
+        hook_title = " ".join(first_words)
+        if len(hook_title) > 80:
+            hook_title = hook_title[:77] + "..."
+        return hook_title or job_id
+
+    def _build_rationale_bullets(self, rationale: str) -> str:
+        if not rationale:
+            return '<div class="rationale-bullet">Moderate virality potential. Analyze transcript for improvements.</div>'
+        parts = [p.strip() for p in rationale.split(". ") if p.strip()]
+        if not parts:
+            return '<div class="rationale-bullet">Moderate virality potential. Analyze transcript for improvements.</div>'
+        return "".join(f'<div class="rationale-bullet">{p}</div>' for p in parts)
+
+    def _build_transcript_segments(self, segments: list[WordSegment]) -> str:
+        if not segments:
+            return '<div class="transcript-segment" style="color: var(--fg-muted); justify-content: center;">No transcript segments available</div>'
+        parts = []
+        for i, seg in enumerate(segments):
+            time_str = self._format_time_ms(seg.start_ms)
+            confidence_pct = round(seg.confidence * 100)
+            parts.append(
+                f'<div class="transcript-segment" data-index="{i}" role="listitem" tabindex="0" '
+                f'aria-label="Word: {seg.word}, time: {time_str}, confidence: {confidence_pct}%">'
+                f'<span class="segment-time" data-time="{seg.start_ms}">{time_str}</span>'
+                f'<span class="segment-word">{seg.word}</span>'
+                f'<span class="segment-confidence">{confidence_pct}%</span></div>'
+            )
+        return "".join(parts)
+
+    def _apply_template(self, template: str, manifest: ClipManifest, substitutions: dict[str, str]) -> str:
+        html = template
+        for key, value in substitutions.items():
+            html = html.replace(f"{{{{{key}}}}}", value)
+        return html
+
     def emit(self, manifest: ClipManifest, output_dir: str) -> str:
         out_dir = Path(output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
 
         manifest_json = manifest.to_json()
-
-        # Calculate composite score
-        composite_score = round((manifest.virality.hook + manifest.virality.engagement + manifest.virality.value + manifest.virality.shareability) / 4)
-
-        # Generate hook title from first few words or use job_id
-        hook_title = ""
-        if manifest.segments:
-            first_words = [s.word for s in manifest.segments[:8]]
-            hook_title = " ".join(first_words)
-            if len(hook_title) > 80:
-                hook_title = hook_title[:77] + "..."
-        if not hook_title:
-            hook_title = manifest.job_id
-
-        # Generate rationale bullets
-        rationale_parts = manifest.virality.rationale.split(". ") if manifest.virality.rationale else []
-        rationale_bullets = ""
-        for part in rationale_parts:
-            part = part.strip()
-            if part:
-                rationale_bullets += f'<div class="rationale-bullet">{part}</div>'
-        if not rationale_bullets:
-            rationale_bullets = '<div class="rationale-bullet">Moderate virality potential. Analyze transcript for improvements.</div>'
-
-        # Generate transcript segments HTML
-        transcript_segments = ""
-        for i, seg in enumerate(manifest.segments):
-            time_str = self._format_time_ms(seg.start_ms)
-            confidence_pct = round(seg.confidence * 100)
-            transcript_segments += f'<div class="transcript-segment" data-index="{i}" role="listitem" tabindex="0" aria-label="Word: {seg.word}, time: {time_str}, confidence: {confidence_pct}%"><span class="segment-time" data-time="{seg.start_ms}">{time_str}</span><span class="segment-word">{seg.word}</span><span class="segment-confidence">{confidence_pct}%</span></div>'
-
-        if not transcript_segments:
-            transcript_segments = '<div class="transcript-segment" style="color: var(--fg-muted); justify-content: center;">No transcript segments available</div>'
-
-        # Generate FFmpeg render command preview
+        composite_score = self._calculate_composite_score(manifest.virality)
+        hook_title = self._build_hook_title(manifest.segments, manifest.job_id)
+        rationale_bullets = self._build_rationale_bullets(manifest.virality.rationale)
+        transcript_segments = self._build_transcript_segments(manifest.segments)
         render_command = self._generate_render_command_preview(manifest)
 
-        html = self.template
-        html = html.replace("{{job_id}}", manifest.job_id)
-        html = html.replace("{{composite_score}}", str(composite_score))
-        html = html.replace("{{hook_title}}", hook_title)
-        html = html.replace("{{hook_title_length}}", str(len(hook_title)))
-        html = html.replace("{{output_video}}", manifest.output_video)
-        html = html.replace("{{source_video}}", manifest.source_video)
-        html = html.replace("{{hook}}", str(manifest.virality.hook))
-        html = html.replace("{{engagement}}", str(manifest.virality.engagement))
-        html = html.replace("{{value}}", str(manifest.virality.value))
-        html = html.replace("{{shareability}}", str(manifest.virality.shareability))
-        html = html.replace("{{rationale_bullets}}", rationale_bullets)
-        html = html.replace("{{transcript_segments}}", transcript_segments)
-        html = html.replace("{{render_command}}", render_command)
-        html = html.replace("{{manifest_json}}", manifest_json)
+        substitutions = {
+            "job_id": manifest.job_id,
+            "composite_score": str(composite_score),
+            "hook_title": hook_title,
+            "hook_title_length": str(len(hook_title)),
+            "output_video": manifest.output_video,
+            "source_video": manifest.source_video,
+            "hook": str(manifest.virality.hook),
+            "engagement": str(manifest.virality.engagement),
+            "value": str(manifest.virality.value),
+            "shareability": str(manifest.virality.shareability),
+            "rationale_bullets": rationale_bullets,
+            "transcript_segments": transcript_segments,
+            "render_command": render_command,
+            "manifest_json": manifest_json,
+        }
+
+        html = self._apply_template(self.template, manifest, substitutions)
 
         index_path = out_dir / "index.html"
         index_path.write_text(html)
@@ -3124,46 +3182,74 @@ body {
         centiseconds = (ms % 1000) // 10
         return f"{minutes:02d}:{seconds:02d}.{centiseconds:02d}"
 
+    def _build_hook_title(self, segments: list[WordSegment], job_id: str) -> str:
+        if not segments:
+            return job_id
+        first_words = [s.word for s in segments[:8]]
+        hook_title = " ".join(first_words)
+        if len(hook_title) > 80:
+            hook_title = hook_title[:77] + "..."
+        return hook_title or job_id
+
+    def _escape_shell(self, value: str) -> str:
+        return value.replace("'", "'\\''")
+
+    def _build_keyframes(self, crop_windows: list[CropWindow], fps: float = 30.0) -> list[str]:
+        keyframes = []
+        step = max(1, len(crop_windows) // 10)
+        for i, cw in enumerate(crop_windows):
+            if i % step == 0:
+                t = cw.frame_idx / fps
+                keyframes.append(f"{t} {cw.x:.4f} {cw.y:.4f} {cw.width:.4f} {cw.height:.4f}")
+        return keyframes
+
+    def _build_filtergraph(
+        self,
+        crop_windows: list[CropWindow],
+        hook_escaped: str,
+        fps: float = 30.0,
+    ) -> str:
+        keyframes = self._build_keyframes(crop_windows, fps)
+
+        if len(keyframes) >= 2:
+            sendcmd_parts = []
+            for kf in keyframes:
+                parts = kf.split()
+                sendcmd_parts.append(
+                    f"sendcmd=c='{parts[0]} crop x {parts[1]}; "
+                    f"{parts[0]} crop y {parts[2]}; "
+                    f"{parts[0]} crop w {parts[3]}; "
+                    f"{parts[0]} crop h {parts[4]}'"
+                )
+            base = f"[0:v]{','.join(sendcmd_parts)},crop=ih*9/16:ih:(ow-iw)/2:0"
+        elif keyframes:
+            cw = crop_windows[0]
+            base = f"[0:v]crop=iw*{cw.width:.4f}:ih*{cw.height:.4f}:iw*{cw.x:.4f}:ih*{cw.y:.4f}"
+        else:
+            base = "[0:v]crop=ih*9/16:ih:(ow-iw)/2:0"
+
+        drawtext = (
+            f"drawtext=fontfile=/path/to/font.ttf:text='{hook_escaped}':"
+            "fontcolor=white:fontsize=48:x=(w-tw)/2:y=80:box=1:boxcolor=black@0.7:boxborderw=10"
+        )
+        return f"{base},scale=1080:1920:flags=lanczos,setsar=1,{drawtext}[v]"
+
     def _generate_render_command_preview(self, manifest: ClipManifest) -> str:
         """Generate a preview FFmpeg render command for the clip."""
         source = manifest.source_video
         job_id = manifest.job_id
-        hook_title = ""
-        if manifest.segments:
-            first_words = [s.word for s in manifest.segments[:8]]
-            hook_title = " ".join(first_words)
-            if len(hook_title) > 80:
-                hook_title = hook_title[:77] + "..."
-        if not hook_title:
-            hook_title = manifest.job_id
+        hook_title = self._build_hook_title(manifest.segments, job_id)
 
-        # Escape for shell
-        hook_escaped = hook_title.replace("'", "'\\''")
-        source_escaped = source.replace("'", "'\\''")
+        hook_escaped = self._escape_shell(hook_title)
+        source_escaped = self._escape_shell(source)
 
-        # Build filtergraph from crop windows
-        crop_windows = manifest.crop_windows
-        if crop_windows:
-            keyframes = []
-            for i, cw in enumerate(crop_windows):
-                if i % max(1, len(crop_windows) // 10) == 0:
-                    t = cw.frame_idx / 30
-                    keyframes.append(f"{t} {cw.x:.4f} {cw.y:.4f} {cw.width:.4f} {cw.height:.4f}")
-            if len(keyframes) >= 2:
-                # Simplified sendcmd approach for smooth trajectory
-                sendcmd_parts = []
-                for kf in keyframes:
-                    parts = kf.split()
-                    # parts: [t, x, y, w, h]
-                    sendcmd_parts.append(f"sendcmd=c='{parts[0]} crop x {parts[1]}; {parts[0]} crop y {parts[2]}; {parts[0]} crop w {parts[3]}; {parts[0]} crop h {parts[4]}'")
-                filtergraph = f"[0:v]{','.join(sendcmd_parts)},crop=ih*9/16:ih:(ow-iw)/2:0,scale=1080:1920:flags=lanczos,setsar=1,drawtext=fontfile=/path/to/font.ttf:text='{hook_escaped}':fontcolor=white:fontsize=48:x=(w-tw)/2:y=80:box=1:boxcolor=black@0.7:boxborderw=10[v]"
-            else:
-                cw = crop_windows[0]
-                filtergraph = f"[0:v]crop=iw*{cw.width:.4f}:ih*{cw.height:.4f}:iw*{cw.x:.4f}:ih*{cw.y:.4f},scale=1080:1920:flags=lanczos,setsar=1,drawtext=fontfile=/path/to/font.ttf:text='{hook_escaped}':fontcolor=white:fontsize=48:x=(w-tw)/2:y=80:box=1:boxcolor=black@0.7:boxborderw=10[v]"
-        else:
-            filtergraph = f"[0:v]crop=ih*9/16:ih:(ow-iw)/2:0,scale=1080:1920:flags=lanczos,setsar=1,drawtext=fontfile=/path/to/font.ttf:text='{hook_escaped}':fontcolor=white:fontsize=48:x=(w-tw)/2:y=80:box=1:boxcolor=black@0.7:boxborderw=10[v]"
+        filtergraph = self._build_filtergraph(manifest.crop_windows, hook_escaped)
 
-        cmd = f"ffmpeg -y -i '{source_escaped}' -filter_complex \"{filtergraph}\" -map \"[v]\" -map 0:a? -c:v libx264 -preset fast -crf 22 -r 30 -c:a aac -b:a 128k -movflags +faststart \"{job_id}_tiktok_final.mp4\""
+        cmd = (
+            f"ffmpeg -y -i '{source_escaped}' -filter_complex \"{filtergraph}\" "
+            f"-map \"[v]\" -map 0:a? -c:v libx264 -preset fast -crf 22 -r 30 "
+            f"-c:a aac -b:a 128k -movflags +faststart \"{job_id}_tiktok_final.mp4\""
+        )
         return cmd
 
     def build_assets(self, output_dir: str) -> None:

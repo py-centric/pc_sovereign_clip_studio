@@ -6,7 +6,7 @@ into 9:16 vertical shorts with word-level synchronized captions, face-centered s
 cropping, 4-axis virality scoring, and WCAG AAA compliant "Calm Mode" captions.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 __author__ = "PyCentric (Pty) Ltd"
 __license__ = "MIT"
 

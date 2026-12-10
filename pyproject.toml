@@ -1,6 +1,6 @@
 [project]
 name = "pc_sovereign_clip_studio"
-version = "0.1.0"
+version = "1.0.0"
 description = "PyCentric minimal-dependency white-room subsystem: pc_sovereign_clip_studio"
 requires-python = ">=3.12"
 dependencies = []

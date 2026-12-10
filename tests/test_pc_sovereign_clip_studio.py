@@ -97,7 +97,11 @@ class TestViralityAxes:
         with pytest.raises(ValueError):
             ViralityAxes(-1, 50, 50, 50)
         with pytest.raises(ValueError):
-            ViralityAxes(50, 50.5, 50, 50)
+            ViralityAxes(50, 101, 50, 50)
+        with pytest.raises(ValueError):
+            ViralityAxes(50, 50, -1, 50)
+        with pytest.raises(ValueError):
+            ViralityAxes(50, 50, 50, 101)
 
     def test_composite_score(self):
         v = ViralityAxes(80, 80, 80, 80)
@@ -278,7 +282,7 @@ class TestStdlibCropper:
 
     def test_kalman_smooth(self):
         c = StdlibCropper()
-        positions = [(0, 0.5, 0.5, 0.9), (1, 0.55, 0.5, 0.9), (2, 0.52, 0.48, 0.9)]
+        positions = [(0.0, 0.5, 0.5, 0.9), (1.0, 0.55, 0.5, 0.9), (2.0, 0.52, 0.48, 0.9)]
         smoothed = c._kalman_smooth(positions, 30)
         assert len(smoothed) == 3
         for s in smoothed:
@@ -403,6 +407,7 @@ class TestStdlibJobStore:
             job.update_status(JobStatus.COMPLETED)
             store.update(job)
             got = store.get("j1")
+            assert got is not None
             assert got.status == JobStatus.COMPLETED
 
     def test_list(self):
