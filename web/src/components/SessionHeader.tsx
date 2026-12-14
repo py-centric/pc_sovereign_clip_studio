@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Contrast,
   Download,
@@ -41,6 +42,23 @@ export function SessionHeader({
   onOpenIngest,
   onOpenShortcuts,
 }: SessionHeaderProps) {
+  const [calmMode, setCalmMode] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('pycentric_calm_mode') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.calm = calmMode ? 'true' : 'false';
+    try {
+      window.localStorage.setItem('pycentric_calm_mode', String(calmMode));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [calmMode]);
+
   return (
     <header className="session-header" role="banner">
       <div className="header-group">
@@ -147,6 +165,17 @@ export function SessionHeader({
             <span>AAA</span>
           </button>
         </div>
+
+        <button
+          type="button"
+          className="btn"
+          aria-pressed={calmMode}
+          onClick={() => setCalmMode((prev) => !prev)}
+          title="Calm Mode (reduce motion & saturate)"
+          data-testid="calm-mode-toggle"
+        >
+          <span>{calmMode ? 'Calm: On' : 'Calm'}</span>
+        </button>
 
         <button
           type="button"
