@@ -1,0 +1,8 @@
+[http://127.0.0.1:4187/] PASS ✓ (0.00s)
+[http://127.0.0.1:4187/index.html] PASS ✓ (0.00s)
+[http://127.0.0.1:4187/assets/index-HqnzbjzP.css] PASS ✓ (0.00s)
+[PASS] http://127.0.0.1:4187/ (status=Some(200))
+[PASS] http://127.0.0.1:4187/index.html (status=Some(200))
+[PASS] http://127.0.0.1:4187/assets/index-HqnzbjzP.css (status=Some(200))
+
+=== PASSED === 3 passed, 0 failed in 0.01s

@@ -4,3 +4,8 @@ __pycache__/
 .ruff_cache/
 .coverage
 *.db
+web/node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo
+tests/.tea-cache/
+

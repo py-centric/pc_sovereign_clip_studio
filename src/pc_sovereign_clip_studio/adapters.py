@@ -6,12 +6,13 @@ Zero third-party runtime dependencies. Uses Python 3.12+ stdlib only.
 
 from __future__ import annotations
 
+import builtins
 import json
 import os
 import sqlite3
 import subprocess  # nosec B404
 from pathlib import Path
-from typing import Any, List
+from typing import Any
 
 from .domain import (
     CalmModeConfig,
@@ -775,7 +776,7 @@ class StdlibJobStore(JobStore):
             conn.commit()
         return job
 
-    def list(self, status: JobStatus | None = None, limit: int = 100) -> List[Job]:
+    def list(self, status: JobStatus | None = None, limit: int = 100) -> builtins.list[Job]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             if status:
@@ -833,22 +834,22 @@ class StdlibReviewApp(ReviewApp):
    ============================================================ */
 :root {
   /* Dark Theme (Default) */
-  --bg-primary: #0a0a0a;
+  --bg-primary: #0b0f19;
   --bg-secondary: #121212;
   --bg-tertiary: #1a1a1a;
   --bg-card: #161616;
   --fg-primary: #f5f5f5;
   --fg-secondary: #b0b0b0;
   --fg-muted: #787878;
-  --accent-primary: #00d4aa;
-  --accent-secondary: #00b896;
-  --accent-glow: rgba(0, 212, 170, 0.35);
+  --accent-primary: #7c3aed;
+  --accent-secondary: #5b21b6;
+  --accent-glow: rgba(124, 58, 237, 0.35);
   --border-subtle: #2a2a2a;
   --border-strong: #3a3a3a;
   --danger: #ff4d6a;
   --warning: #ffb800;
-  --success: #00d4aa;
-  --focus-ring: 0 0 0 2px #00d4aa;
+  --success: #7c3aed;
+  --focus-ring: 0 0 0 2px #7c3aed;
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
   --shadow-lg: 0 8px 24px rgba(0,0,0,0.6);
@@ -866,16 +867,16 @@ class StdlibReviewApp(ReviewApp):
 }
 
 [data-theme="light"] {
-  --bg-primary: #fafafa;
+  --bg-primary: #f8f7fc;
   --bg-secondary: #f0f0f0;
   --bg-tertiary: #e8e8e8;
   --bg-card: #ffffff;
   --fg-primary: #1a1a1a;
   --fg-secondary: #4a4a4a;
   --fg-muted: #787878;
-  --accent-primary: #008a6c;
-  --accent-secondary: #00785e;
-  --accent-glow: rgba(0, 138, 108, 0.3);
+  --accent-primary: #5b21b6;
+  --accent-secondary: #4c1d95;
+  --accent-glow: rgba(91, 33, 182, 0.3);
   --border-subtle: #d0d0d0;
   --border-strong: #c0c0c0;
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.08);
@@ -1014,7 +1015,7 @@ body {
   font-size: 12px;
   color: var(--fg-primary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   user-select: none;
 }
 
@@ -1057,7 +1058,7 @@ body {
   font-size: 11px;
   color: var(--fg-secondary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   white-space: nowrap;
 }
 
@@ -1072,7 +1073,7 @@ body {
   color: var(--accent-primary);
 }
 
-.theme-toggle, .calm-toggle {
+.theme-toggle, .motion-toggle {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1083,14 +1084,14 @@ body {
   font-size: 12px;
   color: var(--fg-primary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.theme-toggle:hover, .calm-toggle:hover {
+.theme-toggle:hover, .motion-toggle:hover {
   border-color: var(--accent-primary);
 }
 
-.theme-toggle.active, .calm-toggle.active {
+.theme-toggle.active, .motion-toggle.active {
   background: var(--accent-glow);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
@@ -1108,7 +1109,7 @@ body {
   font-weight: 600;
   color: var(--bg-primary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .export-btn:hover {
@@ -1355,7 +1356,7 @@ body {
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-.caption-line.calm-mode {
+.caption-line.reduced-motion-captions {
   animation: none !important;
   transition: opacity 0.3s ease;
 }
@@ -1364,7 +1365,7 @@ body {
   display: inline-block;
   padding: 0 2px;
   border-radius: 2px;
-  transition: all 0.08s ease;
+  transition: background-color 80ms ease, color 80ms ease;
 }
 
 .caption-word.active {
@@ -1401,7 +1402,7 @@ body {
   border-radius: var(--radius-sm);
   color: var(--fg-primary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .transport-btn:hover {
@@ -1483,7 +1484,7 @@ body {
   font-size: 11px;
   color: var(--fg-secondary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .safe-zone-toggle:hover {
@@ -1607,7 +1608,7 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 14px;
-  transition: all var(--transition-normal);
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 
 .metric-card:hover {
@@ -1651,7 +1652,7 @@ body {
 }
 
 .metric-bar-fill.hook { background: linear-gradient(90deg, #ff6b35, #ff9f1c); }
-.metric-bar-fill.engagement { background: linear-gradient(90deg, #00d4aa, #00b896); }
+.metric-bar-fill.engagement { background: linear-gradient(90deg, #7c3aed, #00b896); }
 .metric-bar-fill.value { background: linear-gradient(90deg, #7c5cff, #a88bff); }
 .metric-bar-fill.shareability { background: linear-gradient(90deg, #ff4d6a, #ff7b8a); }
 
@@ -1796,7 +1797,7 @@ body {
   font-weight: 500;
   color: var(--fg-primary);
   font-family: var(--font-ui);
-  transition: all var(--transition-fast);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .hook-input:focus {
@@ -1849,7 +1850,7 @@ body {
   font-size: 11px;
   color: var(--fg-primary);
   width: 180px;
-  transition: all var(--transition-fast);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .transcript-search:focus {
@@ -1879,7 +1880,7 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   position: relative;
 }
 
@@ -1970,7 +1971,7 @@ body {
   font-size: 10px;
   color: var(--fg-secondary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .copy-btn:hover {
@@ -2003,7 +2004,7 @@ body {
 .render-command-code .cmd-binary { color: var(--accent-primary); }
 .render-command-code .cmd-flag { color: #ffb800; }
 .render-command-code .cmd-value { color: #7c5cff; }
-.render-command-code .cmd-path { color: #00d4aa; }
+.render-command-code .cmd-path { color: #7c3aed; }
 
 /* ============================================================
    Responsive Adjustments
@@ -2020,7 +2021,7 @@ body {
 @media (max-height: 880px) {
   :root { --toolbar-height: 48px; }
   .studio-title { font-size: 13px; }
-  .clip-pill, .platform-pill, .theme-toggle, .calm-toggle { padding: 4px 8px; font-size: 11px; }
+  .clip-pill, .platform-pill, .theme-toggle, .motion-toggle { padding: 4px 8px; font-size: 11px; }
   .metric-cards { gap: 8px; }
   .metric-card { padding: 10px; }
   .sparkline-wrap { padding: 10px; }
@@ -2062,7 +2063,7 @@ body {
       <button class="theme-toggle" data-theme="dark" aria-pressed="true" aria-label="Dark theme">Dark</button>
       <button class="theme-toggle" data-theme="light" aria-pressed="false" aria-label="Light theme">Light</button>
       <button class="theme-toggle" data-theme="high-contrast" aria-pressed="false" aria-label="High contrast AAA theme">High Contrast</button>
-      <button class="calm-toggle" id="calm-toggle" aria-pressed="false" aria-label="Calm mode - reduced motion captions">Calm Mode</button>
+      <button class="motion-toggle" id="motion-toggle" aria-pressed="false" aria-label="Reduced motion captions">Reduced Motion</button>
       <button class="export-btn" id="export-btn" aria-label="Export manifest JSON">Export JSON</button>
     </div>
   </header>
@@ -2387,14 +2388,14 @@ body {
     ctx.arc(w / 2, h / 2, 80, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = '#00d4aa';
+    ctx.strokeStyle = '#7c3aed';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, 60, 0, Math.PI * 2);
     ctx.stroke();
 
     // Play triangle
-    ctx.fillStyle = '#00d4aa';
+    ctx.fillStyle = '#7c3aed';
     ctx.beginPath();
     ctx.moveTo(w / 2 - 15, h / 2 - 25);
     ctx.lineTo(w / 2 - 15, h / 2 + 25);
@@ -2430,7 +2431,7 @@ body {
     }
 
     // Virality badge
-    ctx.fillStyle = '#00d4aa';
+    ctx.fillStyle = '#7c3aed';
     ctx.beginPath();
     ctx.roundRect(w / 2 - 60, h - 140, 120, 40, 20);
     ctx.fill();
@@ -2789,7 +2790,7 @@ body {
 
       captionWords.innerHTML = wordsHtml;
       captionLine.style.opacity = '1';
-      captionLine.classList.toggle('calm-mode', calmMode);
+      captionLine.classList.toggle('reduced-motion-captions', calmMode);
     } else {
       captionLine.style.opacity = '0';
     }
@@ -2904,12 +2905,12 @@ body {
     });
   });
 
-  // ---- Calm Mode Toggle ----
+  // ---- Reduced Motion Toggle ----
   calmToggle.addEventListener('click', () => {
     calmMode = !calmMode;
     calmToggle.setAttribute('aria-pressed', calmMode);
     calmToggle.classList.toggle('active', calmMode);
-    captionLine.classList.toggle('calm-mode', calmMode);
+    captionLine.classList.toggle('reduced-motion-captions', calmMode);
     updateCaptions();
   });
 

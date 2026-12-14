@@ -1,0 +1,49 @@
+1
+00:00:00,000 --> 00:00:04,922
+Welcome to PyCentric Sovereign Clip
+Studio, our Fortune-500 short-form
+
+2
+00:00:04,922 --> 00:00:09,844
+video and transcript editing
+workstation built for zero-telemetry
+
+3
+00:00:09,844 --> 00:00:14,766
+enterprise operations. From the
+session bar, switch workspace brand
+
+4
+00:00:14,766 --> 00:00:19,688
+kits, monitor integer ZAR compute
+budgets, and toggle Obsidian Dark,
+
+5
+00:00:19,688 --> 00:00:24,610
+Daylight Ivory, or High-Contrast
+triple-A themes. In the transcript
+
+6
+00:00:24,610 --> 00:00:29,532
+editor, strip filler words in one
+click, audit four-axis virality
+
+7
+00:00:29,532 --> 00:00:34,454
+telemetry, and preview live
+nine-by-sixteen and sixteen-by-nine
+
+8
+00:00:34,454 --> 00:00:39,376
+safe zones with Kalman face tracking
+and kinetic captions. Finally, ingest
+
+9
+00:00:39,376 --> 00:00:44,298
+local media, manage deterministic
+batch exports for MP4, SRT, WebVTT,
+
+10
+00:00:44,298 --> 00:00:49,228
+and JSON manifests, and navigate at
+full speed with keyboard shortcuts.

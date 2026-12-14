@@ -1,0 +1,26 @@
+# Test: pc_sovereign_clip_studio GA End-to-End Verification Suite
+# Verifies live Vite preview server serves the Fortune-500 Studio shell,
+# Obsidian Dark default theme, zero-CDN local module bundle, and CSS/JS assets.
+
+## Step 1: Root Studio Shell
+GET http://${CLIP_STUDIO_HOST:127.0.0.1}:${CLIP_STUDIO_PORT:4187}/
+---
+Assert status is 200
+Assert response contains "PyCentric Sovereign Clip Studio"
+Assert response contains "data-theme"
+Assert response contains "/assets/"
+
+## Step 2: Direct Index Document
+GET http://${CLIP_STUDIO_HOST:127.0.0.1}:${CLIP_STUDIO_PORT:4187}/index.html
+---
+Assert status is 200
+Assert response contains "PyCentric Sovereign Clip Studio"
+Assert response contains "transcript-driven clip editing"
+
+## Step 3: Production Stylesheet Bundle
+GET http://${CLIP_STUDIO_HOST:127.0.0.1}:${CLIP_STUDIO_PORT:4187}/assets/index-HqnzbjzP.css
+---
+Assert status is 200
+Assert response contains "#0b0f19"
+Assert response contains "#7c3aed"
+Assert response contains "tabular-nums"

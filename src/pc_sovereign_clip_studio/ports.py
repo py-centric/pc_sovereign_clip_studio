@@ -6,8 +6,9 @@ Hexagonal Architecture: Ports define contracts, adapters implement them.
 
 from __future__ import annotations
 
+import builtins
 from abc import ABC, abstractmethod
-from typing import Any, List
+from typing import Any
 
 from .domain import (
     CalmModeConfig,
@@ -152,7 +153,7 @@ class JobStore(ABC):
         ...
 
     @abstractmethod
-    def list(self, status: JobStatus | None = None, limit: int = 100) -> List[Job]:
+    def list(self, status: JobStatus | None = None, limit: int = 100) -> builtins.list[Job]:
         """List jobs, optionally filtered by status."""
         ...
 
