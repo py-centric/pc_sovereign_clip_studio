@@ -30,24 +30,29 @@
 
 /* Header & Session Bar */
 .session-header {
-  height: var(--header-height);
+  min-height: var(--header-height);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 16px;
+  gap: 8px 12px;
+  padding: 6px 12px;
   background-color: var(--bg-surface);
   border-bottom: 1px solid var(--border-hairline);
   position: sticky;
   top: 0;
   z-index: 40;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .header-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .brand-mark {
